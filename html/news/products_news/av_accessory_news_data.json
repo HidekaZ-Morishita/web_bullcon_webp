@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026年11月30日",
+    "type": "適合情報",
+    "product": ["MAGICONE バックカメラ接続ユニット"], "car_models": [{"model_name":"サクラ　R8/6～　（B6AW）","specification":"【9インチワイドディスプレイEV専用NissanConnectナビゲーションシステム】"}],
+    "brand": ["ニッサン"],
+    "body": [
+       { "type":"html", "content": "<p><b>FreeTVing LEDｽｲｯﾁ切替ﾀｲﾌﾟ<span style=\"color: blue;\"><a href=\"/html/products/TVing/TVing.htm\" target=\"_blank\">『CTN-205S』</a></span></b></p>", "align": "right"}
+    ]
+  },
+  {
     "date": "2026年11月24日",
     "type": "適合情報",
     "product": ["MAGICONE バックカメラ接続ユニット"], "car_models": [{"model_name":"サクラ　R8/6～　（B6AW）","specification":"【ディスプレイ付自動防眩ルームミラー　+　インテリジョントアラウンドビューモニター装着車】"}],
