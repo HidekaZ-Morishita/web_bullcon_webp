@@ -79,6 +79,13 @@ try {
             $result['cleared_count'] = $count;
             $result['message'] = "製品互換性のキャッシュをクリアしました（{$count}ファイル）";
             break;
+
+        case 'product_news':
+            // 製品新着情報のキャッシュをクリア
+            $count = CacheManager::clear('product_news');
+            $result['cleared_count'] = $count;
+            $result['message'] = "製品新着情報のキャッシュをクリアしました（{$count}ファイル）";
+            break;
             
         case 'cleanup':
             // 期限切れキャッシュのみクリア
@@ -97,6 +104,7 @@ try {
                 'note_list' => '注意事項リストのキャッシュをクリア',
                 'announcements' => 'お知らせのキャッシュをクリア',
                 'compatibility' => '製品互換性のキャッシュをクリア',
+                'product_news' => '製品新着情報のキャッシュをクリア',
                 'cleanup' => '期限切れキャッシュのみクリア'
             ];
             break;
