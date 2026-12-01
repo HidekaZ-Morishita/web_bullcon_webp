@@ -44,6 +44,16 @@
     ]
   },
   {
+    "date": "2026年10月10日",
+    "type": "適合情報",
+    "product": ["マジコネ バックカメラ接続ユニット"], "car_models": [
+      {"model_name":"エルフミオ　R6/7～　（NHR87 NHS87）","specification":"【電子インナーミラー装着車】"}],
+    "brand": ["いすゞ"],
+    "body": [
+      { "type":"html", "content": "<p><b>MAGICONE バックカメラ接続ユニット<span style=\"color: blue;\"><a href=\"/html/products/MAGICONE/BACK_CAMERA/av-c65/av-c65.htm\" target=\"_blank\">『AV-C65』</a></span></b></p>", "align": "right"}
+    ]
+  },
+  {
     "date": "2026年11月9日",
     "type": "新製品情報",
     "product": ["FreeTVing"], 
@@ -139,6 +149,18 @@
     "body": [
       { "type":"html", "content": "<p><b>FreeTVing<span style=\"color: blue;\"><a href=\"/html/products/TVing/TVing.htm\" target=\"_blank\">『CTN-104』</a></span></b></p>", "align": "right"},
       { "type":"html", "content": "<p><b>FreeTVing LEDｽｲｯﾁ切替ﾀｲﾌﾟ<span style=\"color: blue;\"><a href=\"/html/products/TVing/TVing.htm\" target=\"_blank\">『CTN-104S』</a></span></b></p>", "align": "right"}
+    ]
+  },
+  {
+    "date": "2026年10月10日",
+    "type": "新製品情報",
+    "product": ["マジコネ バックカメラ接続ユニット"], "car_models": [
+      {"model_name":"エルフ　R5/3～　（NJR88.NKR88.NMR88.NNR88.NPR88）","specification":"【電子インナーミラー装着車】"},
+      {"model_name":"エルフ　R6/2～　（NLR88）","specification":"【電子インナーミラー装着車】"},
+      {"model_name":"エルフ　R7/7～　（NJS88.NKS88.NLS88.NMS88.NPS88）","specification":"【電子インナーミラー装着車】"},],
+    "brand": ["いすゞ"],
+    "body": [
+      { "type":"html", "content": "<p><b>MAGICONE バックカメラ接続ユニット<span style=\"color: blue;\"><a href=\"/html/products/MAGICONE/BACK_CAMERA/av-c65/av-c65.htm\" target=\"_blank\">『AV-C65』</a></span></b></p>", "align": "right"}
     ]
   },
   {
