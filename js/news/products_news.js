@@ -86,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const res = await fetch(`${NEWS_API_URL}?${params.toString()}`, {
+                cache: 'no-store',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);

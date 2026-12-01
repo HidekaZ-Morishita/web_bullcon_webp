@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. MySQL API から最新10件を軽量取得
     try {
         const res = await fetch(TOP_NEWS_API_URL, {
+            cache: 'no-store',
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

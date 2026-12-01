@@ -10,6 +10,8 @@
  */
 
 header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 require_once __DIR__ . '/security_check.php';
 header('Access-Control-Allow-Methods: GET');
 
