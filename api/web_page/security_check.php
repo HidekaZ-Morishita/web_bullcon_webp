@@ -5,7 +5,8 @@
 $allowed_domains = [
     'www.fuji-denki.co.jp',
     'fuji-denki.co.jp',
-    'localhost'
+    'localhost',
+    '127.0.0.1'
 ];
 
 // リクエスト元（Origin もしくは Referer）の情報を取得
