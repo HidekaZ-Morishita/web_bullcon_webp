@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   fetch('../../api/web_page/get_announcements_title.php', {
+    cache: 'no-store',
     headers: {
       'X-Requested-With': 'XMLHttpRequest'
     }
