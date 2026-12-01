@@ -45,8 +45,9 @@ $cacheParams = json_encode([$mode, $today, $page, $limit, $type, $brand, mb_strt
 $cacheKey = 'product_news_' . $mode . '_' . $today . '_' . md5($cacheParams);
 $cacheTTL = CacheManager::getTTL('product_news');
 
-// 検索クエリが無いリクエストのみキャッシュ利用（キャッシュ肥大化防止）
-$useCache = ($query === '');
+// 検索クエリが無い本番リクエストのみキャッシュ利用（ローカル開発時はdb-manager編集を即時反映）
+$isLocalDev = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true);
+$useCache = ($query === '' && !$isLocalDev);
 if ($useCache) {
     $cached = CacheManager::get($cacheKey, $cacheTTL);
     if ($cached !== false) {

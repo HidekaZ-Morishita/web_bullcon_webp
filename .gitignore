@@ -2,5 +2,6 @@
 
 #サーバー生成ファイル群
 /api/web_page/counter.json
+/cache/
 *.ffs_db
 .github/workflows/deploy - copy.yml
