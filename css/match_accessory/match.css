@@ -467,7 +467,22 @@ label {
 }
 
 #notes-list-container .note-text {
+    min-width: 0;
     word-wrap: break-word; /* 長いテキストの折り返し */
+    overflow-wrap: break-word;
+}
+
+#notes-list-container .note-link {
+    color: #0056b3;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+#notes-list-container .note-link:hover {
+    color: #003366;
+    text-decoration: none;
 }
 
 /* ========================================= */

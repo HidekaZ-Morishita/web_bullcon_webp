@@ -395,6 +395,52 @@ function generateTable(data, headerData, productName) {
     });
 }
 
+/**
+ * 注意事項テキスト内のURLをリンク（<a>タグ）に変換し、改行を<br>に変換する
+ * 既存のHTMLタグ（特に<a>タグ）は破壊せずに保持する
+ */
+export function formatNoteTextWithLinks(text) {
+    if (!text) return '';
+    const str = String(text);
+
+    const tokenRegex = /(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|https?:\/\/[a-zA-Z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+)/gi;
+
+    const linked = str.replace(tokenRegex, (match) => {
+        if (match.startsWith('<')) {
+            return match;
+        }
+
+        let url = match;
+        let trailing = '';
+
+        // URL末尾の句読点や対応しない閉じ括弧を除外
+        while (url.length > 0) {
+            const lastChar = url.slice(-1);
+            if (/[.,;:!?'"]/.test(lastChar)) {
+                trailing = lastChar + trailing;
+                url = url.slice(0, -1);
+            } else if (lastChar === ')' && (url.match(/\(/g) || []).length < (url.match(/\)/g) || []).length) {
+                trailing = lastChar + trailing;
+                url = url.slice(0, -1);
+            } else if (lastChar === ']' && (url.match(/\[/g) || []).length < (url.match(/\]/g) || []).length) {
+                trailing = lastChar + trailing;
+                url = url.slice(0, -1);
+            } else {
+                break;
+            }
+        }
+
+        if (!url || !/^https?:\/\/.+/.test(url)) {
+            return match;
+        }
+
+        const safeHref = url.replace(/"/g, '&quot;');
+        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="note-link">${url}</a>${trailing}`;
+    });
+
+    return linked.replace(/\r?\n/g, '<br>');
+}
+
 async function displayNotes(data, productName) {
     const notesContainer = document.getElementById('notes-list-container');
     if (!notesContainer) return;
@@ -423,7 +469,7 @@ async function displayNotes(data, productName) {
     const noteItems = [];
     if (noteSet.common?.length > 0) {
         noteSet.common.forEach(text => {
-            noteItems.push(`<li><span class="note-number">※共通</span><span class="note-text">：${text.replace(/\n/g, '<br>')}</span></li>`);
+            noteItems.push(`<li><span class="note-number">※共通</span><span class="note-text">：${formatNoteTextWithLinks(text)}</span></li>`);
         });
     }
 
@@ -436,7 +482,7 @@ async function displayNotes(data, productName) {
             }
             const noteText = noteSet[numStr];
             if (noteText) {
-                noteItems.push(`<li><span class="note-number">※${noteLabel}</span><span class="note-text">：${noteText.replace(/\n/g, '<br>')}</span></li>`);
+                noteItems.push(`<li><span class="note-number">※${noteLabel}</span><span class="note-text">：${formatNoteTextWithLinks(noteText)}</span></li>`);
             }
         });
     }
