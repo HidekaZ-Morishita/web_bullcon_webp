@@ -2,8 +2,8 @@
 適合検索ページ（match.html）用CSS
 ==================================*/
 :root {
-    --font-size-save-table:  clamp(0.7rem, 0.1vw + 0.7rem, 1rem);
-    --font-size-mobile-table:  clamp(0.5rem, 0.1vw + 0.6rem, 0.8rem);
+    --font-size-save-table: clamp(0.7rem, 0.1vw + 0.7rem, 1rem);
+    --font-size-mobile-table: clamp(0.5rem, 0.1vw + 0.6rem, 0.8rem);
 }
 
 /* フォームと結果を包括するコンテナ */
@@ -122,6 +122,7 @@
         gap: 12px;
         padding: 14px 16px;
     }
+
     .product-missing-alert-icon {
         width: 32px;
         height: 32px;
@@ -155,7 +156,8 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: 10px; /* フォームと結果エリア間の余白 */
+    gap: 10px;
+    /* フォームと結果エリア間の余白 */
 }
 
 /* フォームエリアの全体的なスタイル */
@@ -234,16 +236,19 @@ label {
 
 /* ラジオボタンとラベルのスタイル */
 .option-group input[type="radio"] {
-    display: none; /* ラジオボタン自体は非表示 */
+    display: none;
+    /* ラジオボタン自体は非表示 */
 }
 
 .option-group label {
     display: inline-flex;
     align-items: center;
     cursor: pointer;
-    font-weight: normal; /* 親のlabelのfont-weightを上書き */
+    font-weight: normal;
+    /* 親のlabelのfont-weightを上書き */
     position: relative;
-    padding-left: 25px; /* カスタムデザインの余白 */
+    padding-left: 25px;
+    /* カスタムデザインの余白 */
     margin-bottom: 0;
 }
 
@@ -260,7 +265,7 @@ label {
     background-color: var(--color-background);
 }
 
-.option-group input[type="radio"]:checked + label::after {
+.option-group input[type="radio"]:checked+label::after {
     content: '';
     position: absolute;
     left: 4px;
@@ -303,7 +308,8 @@ label {
     border: 1px solid var(--color-background-border);
     border-radius: 5px;
     font-size: var(--font-size-body-text);
-    box-sizing: border-box; /* paddingとborderを幅に含める */
+    box-sizing: border-box;
+    /* paddingとborderを幅に含める */
 }
 
 /* 候補リストのコンテナ */
@@ -316,7 +322,7 @@ label {
     max-height: 200px;
     overflow-y: auto;
     background-color: #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 /* 候補リストの各項目 */
@@ -350,7 +356,7 @@ label {
 #show-saved-items-button {
     align-self: flex-end;
     margin-top: 20px;
-    margin-right: 20px; 
+    margin-right: 20px;
 }
 
 /* 検索結果テーブルのコンテナにスクロール機能を付与 */
@@ -367,7 +373,8 @@ label {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--font-size-caption);
-    min-width: 1000px; /* テーブルが狭い画面で崩れないように最小幅を設定 */
+    min-width: 1000px;
+    /* テーブルが狭い画面で崩れないように最小幅を設定 */
 }
 
 /* ヘッダー行を固定 */
@@ -403,8 +410,10 @@ label {
     border: 1px solid #ccc;
     padding: 10px;
     text-align: left;
-    vertical-align: top; /* 複数行のコンテンツを上揃えにする */
-    max-width: 100px; /*js側で固定しているので無効値 */
+    vertical-align: top;
+    /* 複数行のコンテンツを上揃えにする */
+    max-width: 100px;
+    /*js側で固定しているので無効値 */
     /* テキストがこの最大幅を超えた場合に折り返すようにする */
     word-wrap: break-word;
     font-size: var(--font-size-caption);
@@ -418,7 +427,8 @@ label {
     padding: 20px;
     border: 1px dashed orange;
     margin-top: 20px;
-    display: none; /* 初期状態では非表示 */
+    display: none;
+    /* 初期状態では非表示 */
 }
 
 #message-container.visible {
@@ -427,37 +437,46 @@ label {
 
 /* 注意事項リストのスタイル */
 #notes-list-container {
-    width: 100%; /* コンテナを親要素いっぱいに広げる */
-    margin-top: 20px; /* テーブルとの間に余白 */
-    text-align: left; /* コンテナ内のテキストを左寄せ */
+    width: 100%;
+    /* コンテナを親要素いっぱいに広げる */
+    margin-top: 20px;
+    /* テーブルとの間に余白 */
+    text-align: left;
+    /* コンテナ内のテキストを左寄せ */
 }
 
 #notes-list-container h3 {
     margin-bottom: 10px;
     font-size: var(--font-size-body-text);
     font-weight: bold;
-    text-align: left; /* h3要素を明示的に左寄せ */
+    text-align: left;
+    /* h3要素を明示的に左寄せ */
     color: rgb(255, 0, 0);
 }
 
 #notes-list-container ul {
-    list-style-type: none; /* デフォルトのリストマーカーを非表示 */
+    list-style-type: none;
+    /* デフォルトのリストマーカーを非表示 */
     padding: 0;
     margin: 0;
-    text-align: left; /* ul要素を明示的に左寄せ */
+    text-align: left;
+    /* ul要素を明示的に左寄せ */
 }
 
 #notes-list-container li {
     padding-left: 10px;
-    text-indent: -10px; /* 箇条書きのテキストを左にずらす */
+    text-indent: -10px;
+    /* 箇条書きのテキストを左にずらす */
     font-size: var(--font-size-body-text);
 }
 
 /* 注意事項リストのレイアウト調整 */
 #notes-list-container li {
     display: grid;
-    grid-template-columns: 50px 1fr; /* 1列目を固定幅（50px）、2列目を可変幅に設定 */
-    gap: 5px; /* 番号とテキストの間の余白 */
+    grid-template-columns: 50px 1fr;
+    /* 1列目を固定幅（50px）、2列目を可変幅に設定 */
+    gap: 5px;
+    /* 番号とテキストの間の余白 */
     margin-bottom: 5px;
 }
 
@@ -467,7 +486,23 @@ label {
 }
 
 #notes-list-container .note-text {
-    word-wrap: break-word; /* 長いテキストの折り返し */
+    min-width: 0;
+    word-wrap: break-word;
+    /* 長いテキストの折り返し */
+    overflow-wrap: break-word;
+}
+
+#notes-list-container .note-link {
+    color: #0056b3;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+#notes-list-container .note-link:hover {
+    color: #003366;
+    text-decoration: none;
 }
 
 /* ========================================= */
@@ -493,19 +528,20 @@ label {
 
 .saved-th {
     text-align: left;
-    background-color: #f5f5f5; 
+    background-color: #f5f5f5;
     font-weight: bold;
 }
 
 /* サブヘッダー (製品の詳細情報列) の幅と位置 */
 .saved-th-sub {
     width: 80px;
-    min-width: 80px; 
+    min-width: 80px;
 }
 
 /* 操作列のヘッダー */
 .saved-th-action {
-    width: 100px; /* 削除ボタンのサイズに合わせて調整 */
+    width: 100px;
+    /* 削除ボタンのサイズに合わせて調整 */
     min-width: 100px;
     text-align: center;
 }
@@ -522,10 +558,12 @@ label {
 
 /* レスポンシブ対応 */
 @media screen and (max-width: 600px) {
+
     .result-table thead th,
     .result-table td {
         font-size: var(--font-size-mobile-table);
     }
+
     .saved-th,
     .saved-td {
         font-size: var(--font-size-mobile-table);
@@ -546,7 +584,8 @@ label {
     width: 90%;
     /* プレビュー展開時のアニメーション */
     transition: max-width 0.3s ease;
-    overflow: hidden; /* border-radiusをiframeに適用するため */
+    overflow: hidden;
+    /* border-radiusをiframeに適用するため */
 }
 
 #pdf-export-dialog.preview-active {
@@ -706,7 +745,8 @@ label {
 
 /* --- 右: プレビューパネル --- */
 .pdf-preview-panel {
-    display: none; /* 初期非表示 */
+    display: none;
+    /* 初期非表示 */
     flex-direction: column;
     flex: 1;
     min-width: 0;
@@ -805,7 +845,9 @@ label {
 }
 
 @keyframes pdf-spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* --- フッターボタン --- */
@@ -967,7 +1009,7 @@ label {
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 20px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 .reverse-result-category-title {
@@ -1053,7 +1095,3 @@ label {
 .reverse-result-title-banner .search-keyword {
     color: var(--color-accent-2, #0056b3);
 }
-
-
-
-
