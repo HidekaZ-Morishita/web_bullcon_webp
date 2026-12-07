@@ -1,5 +1,5 @@
 import { initializeAndGetCarModel, initializeAndGetMonitorNumber } from './match.js';
-import { PRODUCTS_DATA, CAR_YEARS, BASIC_YEARS, MONTHS } from './data_mapper.js';
+import { PRODUCTS_DATA, CAR_YEARS, BASIC_YEARS, MONTHS } from './data_mapper.js?v=20261207';
 
 function populateOptions(selectElement, options, emptyOptionText) {
     if (!selectElement) {

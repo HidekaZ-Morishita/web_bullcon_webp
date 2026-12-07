@@ -1,5 +1,5 @@
-import { renderForm, checkFieldsFilled } from './form_ui.js';
-import { PRODUCTS_DATA } from './data_mapper.js';
+import { renderForm, checkFieldsFilled } from './form_ui.js?v=20261207';
+import { PRODUCTS_DATA } from './data_mapper.js?v=20261207';
 import { handleSearchResults, handleReverseSearchResults } from './result_renderer.js';
 import { initializeAndGetMonitorNumber } from './match.js';
 

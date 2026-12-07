@@ -12,6 +12,10 @@ function initFooter() {
             const footerPlaceholder = document.getElementById('footer-placeholder');
             if (footerPlaceholder) {
                 footerPlaceholder.innerHTML = data;
+                const copyrightYearEl = footerPlaceholder.querySelector('#footer-copyright-year');
+                if (copyrightYearEl) {
+                    copyrightYearEl.textContent = String(new Date().getFullYear());
+                }
                 const backToTopBtn = document.createElement('button');
                 backToTopBtn.id = 'to-top-button';
                 backToTopBtn.className = 'back-to-top';
@@ -59,4 +63,4 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initFooter);
 } else {
     initFooter();
-}
+}
