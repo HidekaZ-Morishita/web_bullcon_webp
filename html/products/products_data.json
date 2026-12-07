@@ -4034,14 +4034,14 @@
                         "short_description": "HDMIメス端子を両端に備えたアダプターで、HDMIオス端子とHDMIオス端子を接続できます。",
                         "image_path": "/images/products/hdmi_hffa.webp",
                         "main_page": {
-                            "url": "/html/products/HDMI_USB/eophffa/eophffa.htm"
+                            "url": "/html/products/HDMI_USB/eophffa/eop-hffa.htm"
                         },
                         "sub_pages": [
                             {
                                 "name": "EOP-HFFA",
                                 "part_number": "EOP-HFFA",
                                 "url": "",
-                                "manual_url": "/pdf/products/eophffa/eophffa.htm"
+                                "manual_url": "/pdf/products/HDMI_USB/EOP-HFFA.pdf"
                             }
                         ]
                     },
