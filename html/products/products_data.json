@@ -4029,6 +4029,23 @@
                         ]
                     },
                     {
+                        "id": "eop-hffa",
+                        "name": "HDMI 変換アダプター",
+                        "short_description": "HDMIメス端子を両端に備えたアダプターで、HDMIオス端子とHDMIオス端子を接続できます。",
+                        "image_path": "/images/products/hdmi_hffa.webp",
+                        "main_page": {
+                            "url": "/html/products/HDMI_USB/eophffa/eophffa.htm"
+                        },
+                        "sub_pages": [
+                            {
+                                "name": "EOP-HFFA",
+                                "part_number": "EOP-HFFA",
+                                "url": "",
+                                "manual_url": "/pdf/products/eophffa/eophffa.htm"
+                            }
+                        ]
+                    },
+                    {
                         "id": "eopdc",
                         "name": "USB電源コンバーター",
                         "short_description": "スマートフォン等を充電できるUSB電源増設ユニット",
