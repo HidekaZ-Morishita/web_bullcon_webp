@@ -4030,7 +4030,7 @@
                     },
                     {
                         "id": "eop-hffa",
-                        "name": "HDMI 変換アダプター",
+                        "name": "HDMI 接続アダプター",
                         "short_description": "HDMIメス端子を両端に備えたアダプターで、HDMIオス端子とHDMIオス端子を接続できます。",
                         "image_path": "/images/products/hdmi_hffa.webp",
                         "main_page": {
