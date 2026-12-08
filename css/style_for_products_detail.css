@@ -61,7 +61,9 @@ a {
 }
 
 a:hover {
-    opacity: 0.7;
+	opacity: 0.7;
+	text-align: center;
+	color: #FF0308;
 }
 
 .section-title {
