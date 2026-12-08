@@ -1,7 +1,25 @@
 #バイナリもgit管理してしまう
 
-#サーバー生成ファイル群
+# 機密情報・環境設定
+/secret/
+.env
+.env.*
+
+# サーバー生成ファイル・ログ・キャッシュ
 /api/web_page/counter.json
+/api/web_page/logs/*
 /cache/
+*.log
+*.log.old
+
+# デプロイ・同期・バックアップファイル
+.ftp-deploy-sync-state*.json
 *.ffs_db
 .github/workflows/deploy - copy.yml
+html/distributors/only_distributors/*.old
+html/distributors/only_distributors/.htpasswd old
+
+# OS生成ファイル
+desktop.ini
+Thumbs.db
+.DS_Store
