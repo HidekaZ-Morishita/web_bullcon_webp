@@ -35,13 +35,13 @@ html, body {
 }
 
 :target {
-    scroll-margin-top: 80px;
+    scroll-margin-top: 120px;
 }
 
 .container {
     max-width: 100%;
     margin: 0 auto;
-    padding: 10px 20px 30px 20px;
+    padding: 25px 20px 30px 20px;
     min-height: 100vh;
 }
 
@@ -49,7 +49,7 @@ body {
     font-family: 'Noto Sans JP', sans-serif;
     line-height: 1.8;
     color: var(--color-body-text);
-    padding-top: 100px; /* ヘッダー分下げる */
+    padding-top: 115px; /* ヘッダー分下げる */
     background-color: var(--color-background);
     margin: 0;
 }
@@ -61,9 +61,7 @@ a {
 }
 
 a:hover {
-	opacity: 0.7;
-	text-align: center;
-	color: #FF0308;
+    opacity: 0.7;
 }
 
 .section-title {

@@ -50,24 +50,24 @@ img {
 }
 
 body {
-    padding-top: 90px; /* ヘッダー分下げる */
+    padding-top: 115px; /* ヘッダー分下げる */
 }
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
     body {
-        padding-top: 60px;
+        padding-top: 70px;
     }
 }
 
 :target {
-    scroll-margin-top: 80px;
+    scroll-margin-top: 120px;
 }
 
 /* Container width adjustment */
 .container {
     max-width: 100%;
     margin: 0 auto;
-    padding: 10px 20px 30px 20px;
+    padding: 25px 20px 30px 20px;
     min-height: 100vh;
     z-index: 999;
 }
