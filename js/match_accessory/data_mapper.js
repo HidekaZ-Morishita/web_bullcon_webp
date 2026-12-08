@@ -668,23 +668,45 @@ export const PRODUCTS_DATA = {
     }
 };
 
-export const BASIC_YEARS = [
-    '2026(R08)', '2025(R07)', '2024(R06)', '2023(R05)', '2022(R04)', '2021(R03)', '2020(R02)',
-    '2019(H31/R01)',
-    '2018(H30)', '2017(H29)', '2016(H28)', '2015(H27)', '2014(H26)', '2013(H25)',
-    '2012(H24)', '2011(H23)', '2010(H22)', '2009(H21)', '2008(H20)', '2007(H19)',
-    '2006(H18)', '2005(H17)', '2004(H16)', '2003(H15)', '2002(H14)', '2001(H13)',
-    '2000(H12)', '1999(H11)'
-];
+// 年式リストを自動生成（毎年11月以降は翌年分を先行追加、最低でも2027年まで表示）
+function getCompatibilityMaxYear() {
+    const now = new Date();
+    return Math.max(2027, now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0));
+}
 
-export const CAR_YEARS = [
-    "R8 / 2026", "R7 / 2025", "R6 / 2024", "R5 / 2023", "R4 / 2022", "R3 / 2021", "R2 / 2020",
-    "R1 / 2019", "H31 / 2019",
-    "H30 / 2018", "H29 / 2017", "H28 / 2016", "H27 / 2015", "H26 / 2014",
-    "H25 / 2013", "H24 / 2012", "H23 / 2011", "H22 / 2010", "H21 / 2009",
-    "H20 / 2008", "H19 / 2007", "H18 / 2006", "H17 / 2005", "H16 / 2004",
-    "H15 / 2003", "H14 / 2002", "H13 / 2001", "H12 / 2000"
-];
+function buildBasicYears() {
+    const maxYear = getCompatibilityMaxYear();
+    const years = [];
+    for (let y = maxYear; y >= 2020; y--) {
+        const r = String(y - 2018).padStart(2, '0');
+        years.push(`${y}(R${r})`);
+    }
+    years.push('2019(H31/R01)');
+    for (let y = 2018; y >= 1999; y--) {
+        const h = y - 1988;
+        years.push(`${y}(H${h})`);
+    }
+    return years;
+}
+
+function buildCarYears() {
+    const maxYear = getCompatibilityMaxYear();
+    const years = [];
+    for (let y = maxYear; y >= 2020; y--) {
+        const r = y - 2018;
+        years.push(`R${r} / ${y}`);
+    }
+    years.push('R1 / 2019', 'H31 / 2019');
+    for (let y = 2018; y >= 2000; y--) {
+        const h = y - 1988;
+        years.push(`H${h} / ${y}`);
+    }
+    return years;
+}
+
+export const BASIC_YEARS = buildBasicYears();
+
+export const CAR_YEARS = buildCarYears();
 
 // 月の固定データ
 export const MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];

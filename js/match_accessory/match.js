@@ -1,6 +1,6 @@
 // match.js
-import { renderForm } from './form_ui.js';
-import { setupEventListeners } from './event_handler.js';
+import { renderForm } from './form_ui.js?v=20261207';
+import { setupEventListeners } from './event_handler.js?v=20261207';
 import { exportTableToPdf, generatePdfPreviewUrl } from './result_table_exporter.js?v=20260729_v2';
 
 import { getCompatibilityData } from './match_api_client.js';
