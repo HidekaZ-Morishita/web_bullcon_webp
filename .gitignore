@@ -9,6 +9,7 @@
 /api/web_page/counter.json
 /api/web_page/logs/*
 /cache/
+/html/search/search_data.json
 *.log
 *.log.old
 

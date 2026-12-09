@@ -392,3 +392,105 @@
     color: #ffffff;
     border-color: #00479d;
 }
+
+/* 製品ページ検索結果のサムネイル表示 */
+.results-list li {
+    padding: 14px 10px;
+    border-radius: 6px;
+}
+
+.results-list li a.result-row.has-thumb,
+.results-list li .result-item-content.result-row.has-thumb {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.result-thumb {
+    flex-shrink: 0;
+    width: 96px;
+    height: 68px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.result-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.result-thumb.is-icon {
+    flex-direction: column;
+    background-color: #f1f5f9;
+    border-color: #dbeafe;
+    color: #00479d;
+    gap: 3px;
+}
+
+.result-thumb-svg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.result-thumb-svg svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
+.result-thumb-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.result-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.result-snippet {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 4px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+    .results-list li a.result-row.has-thumb,
+    .results-list li .result-item-content.result-row.has-thumb {
+        gap: 12px;
+    }
+
+    .result-thumb {
+        width: 72px;
+        height: 52px;
+    }
+
+    .result-thumb-svg svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .result-thumb-label {
+        font-size: 0.6rem;
+    }
+}

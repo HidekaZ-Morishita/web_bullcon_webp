@@ -1,6 +1,6 @@
 // search/manual-search.js
 
-import { setupSearch, normalizeString, executeSearchWithFallback } from './common_search.js?v=20261209';
+import { setupSearch, normalizeString, executeSearchWithFallback } from './common_search.js?v=20261209_03';
 
 export function initializeManualSearch() {
     if (document.getElementById('manual-search-autocomplete-list')) {
@@ -43,7 +43,9 @@ export function initializeManualSearch() {
                                         manual_url: sub_page.manual_url || '',
                                         product_name: item.name,
                                         product_code: sub_page.name,
-                                        url: item.url || sub_page.url || ''
+                                        url: item.url || sub_page.url || '',
+                                        image_path: item.image_path || '',
+                                        short_description: item.short_description || ''
                                     });
                                 }
                             });
