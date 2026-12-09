@@ -1,6 +1,6 @@
 // search/manual-search.js
 
-import { setupSearch, normalizeString } from './common_search.js';
+import { setupSearch, normalizeString, executeSearchWithFallback } from './common_search.js?v=20261209';
 
 export function initializeManualSearch() {
     if (document.getElementById('manual-search-autocomplete-list')) {
@@ -18,41 +18,40 @@ export function initializeManualSearch() {
         dataPath: '../products/products_data.json',
         isManualSearch: true,
         filterLogic: (query, searchData) => {
-            const keywords = normalizeString(query).split(/\s+/).filter(k => k.length > 0);
-            if (keywords.length === 0) return [];
+            return executeSearchWithFallback(query, (keywords) => {
+                let tempResults = [];
+                const categories = searchData.products_data && Array.isArray(searchData.products_data.categories)
+                    ? searchData.products_data.categories
+                    : [];
 
-            let tempResults = [];
-            const categories = searchData.products_data && Array.isArray(searchData.products_data.categories)
-                ? searchData.products_data.categories
-                : [];
+                categories.forEach(category => {
+                    const products = Array.isArray(category.products) ? category.products : [];
+                    products.forEach(item => {
+                        const itemName = normalizeString(item.name);
+                        if (item.sub_pages) {
+                            item.sub_pages.forEach(sub_page => {
+                                const subName = normalizeString(sub_page.name);
 
-            categories.forEach(category => {
-                const products = Array.isArray(category.products) ? category.products : [];
-                products.forEach(item => {
-                    const itemName = normalizeString(item.name);
-                    if (item.sub_pages) {
-                        item.sub_pages.forEach(sub_page => {
-                            const subName = normalizeString(sub_page.name);
+                                // すべてのキーワードが商品名またはサブページ名に含まれているか（AND検索）
+                                const isMatch = keywords.every(word =>
+                                    itemName.includes(word) || subName.includes(word)
+                                );
 
-                            // すべてのキーワードが商品名またはサブページ名に含まれているか（AND検索）
-                            const isMatch = keywords.every(word =>
-                                itemName.includes(word) || subName.includes(word)
-                            );
-
-                            if (isMatch) {
-                                tempResults.push({
-                                    name: sub_page.name,
-                                    manual_url: sub_page.manual_url || '',
-                                    product_name: item.name,
-                                    product_code: sub_page.name,
-                                    url: item.url || sub_page.url || ''
-                                });
-                            }
-                        });
-                    }
+                                if (isMatch) {
+                                    tempResults.push({
+                                        name: sub_page.name,
+                                        manual_url: sub_page.manual_url || '',
+                                        product_name: item.name,
+                                        product_code: sub_page.name,
+                                        url: item.url || sub_page.url || ''
+                                    });
+                                }
+                            });
+                        }
+                    });
                 });
+                return tempResults;
             });
-            return tempResults;
         },
         onDataLoaded: (searchData, searchInput, performSearch) => {
             const autocompleteList = document.createElement('div');

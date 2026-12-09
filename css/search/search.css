@@ -322,3 +322,73 @@
 .search-notice a:hover {
     color: #533f03;
 }
+
+/* 0件時の検索キーワード強調 */
+.no-results-query {
+    font-weight: 700;
+    color: #00479d;
+}
+
+/* 自動単語分割フォールバック案内バナー */
+.search-fallback-notice {
+    background-color: #eef5ff;
+    color: #1e3a5f;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #00479d;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 14px 0 18px;
+    font-size: var(--font-size-caption);
+    line-height: 1.7;
+}
+
+.search-split-badge {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #00479d;
+    border: 1px solid #93c5fd;
+    border-radius: 4px;
+    padding: 1px 8px;
+    margin: 0 3px;
+    font-weight: 700;
+}
+
+/* 0件時の単語別再検索チップ */
+.search-suggestions {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--color-background-border);
+}
+
+.search-suggestions-label {
+    font-size: var(--font-size-caption);
+    color: var(--color-body-text-2);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.search-suggestions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.search-suggestion-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    background-color: #f8fafc;
+    color: #00479d;
+    border: 1px solid #93c5fd;
+    border-radius: 999px;
+    font-size: var(--font-size-caption);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.search-suggestion-chip:hover {
+    background-color: #00479d;
+    color: #ffffff;
+    border-color: #00479d;
+}
