@@ -144,7 +144,15 @@ def main():
         'manufacturing.html',
         'engineering.html',
         'admin_finance.html',
-        'sales.html'
+        'sales.html',
+        # フロー前提ページ・共通パーツ・検索ページ自身・画像ポップアップ専用HTML
+        'thanks.html',
+        'thanks_recruit.html',
+        'announcement_detail.html',
+        'search.html',
+        '_header.html',
+        '_footer.html',
+        'light bulb shape.htm'
     }
     
     # 製品データJSONを読み込み、URLとnameをマッピング

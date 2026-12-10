@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/header.css">
     <link rel="stylesheet" href="../../css/footer.css">
-    <link rel="stylesheet" href="../../css/search/search.css">
+    <link rel="stylesheet" href="../../css/search/search.css?v=20261209_03">
 </head>
 <!-- Google tag (gtag.js) -->
 <!-- Google Analyticse計測用タグです。全てのページに埋め込んでください。 -->
@@ -59,13 +59,15 @@
                     </section>
                     <section class="site-search-results-section">
                         <h3 class="results-title-h3">検索結果</h3>
+                        <div id="site-search-fallback-notice" class="search-fallback-notice" style="display: none;"></div>
                         <ul id="site-search-results-list" class="results-list"></ul>
                         <p id="site-search-no-results" class="no-results" style="display: none;">
-                            <i class="fas fa-info-circle"></i> 該当するページは見つかりませんでした。別のキーワードをお試しください。<br>
+                            <i class="fas fa-info-circle"></i> <span class="no-results-query"></span>該当するページは見つかりませんでした。別のキーワードをお試しください。<br>
                             <br>
                             車種毎の製品適合情報はこちらの<a href="../match_accessory/match.html">適合検索</a>よりお調べください。<br>
                             それでもお探しの製品が見つからない場合は、お手数ですが<a href="../contact/contact.html">お問い合わせフォーム</a>よりお問い合わせください。
                         </p>
+                        <div id="site-search-suggestions" class="search-suggestions" style="display: none;"></div>
                     </section>
                 </div>
 
@@ -79,14 +81,16 @@
                     </section>
                     <section class="manual-search-results-section">
                         <h3 class="results-title-h3">検索結果</h3>
+                        <div id="manual-search-fallback-notice" class="search-fallback-notice" style="display: none;"></div>
                         <ul id="manual-search-results-list" class="results-list"></ul>
                         <p id="manual-search-no-results" class="no-results" style="display: none;">
-                            <i class="fas fa-info-circle"></i> 該当する品番は見つかりませんでした。<br>
+                            <i class="fas fa-info-circle"></i> <span class="no-results-query"></span>該当する品番は見つかりませんでした。<br>
                             <br>
                             販売終了となった製品の取扱説明書はこちらの<a
                                 href="../products/old_manual/old_manual.htm">販売終了製品取扱説明書</a>をご参照ください。<br>
                             お探しの取扱説明書が見つからない場合は、お手数ですが<a href="../contact/contact.html">お問い合わせフォーム</a>よりお問い合わせください。
                         </p>
+                        <div id="manual-search-suggestions" class="search-suggestions" style="display: none;"></div>
                     </section>
                 </div>
             </div>
@@ -97,7 +101,7 @@
 
     <script src="../../js/header.js"></script>
     <script src="../../js/footer.js"></script>
-    <script src="../../js/search/search.js" type="module"></script>
+    <script src="../../js/search/search.js?v=20261209_03" type="module"></script>
 </body>
 
 </html>
