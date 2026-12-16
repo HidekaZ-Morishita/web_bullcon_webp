@@ -350,6 +350,7 @@ export function setupSearch(options) {
     const tabContent = document.getElementById(tabId);
     const form = tabContent.querySelector('.search-form');
     const input = tabContent.querySelector(isManualSearch ? '#manual-search-input' : '#site-search-input');
+    const resultsSection = tabContent.querySelector('.site-search-results-section, .manual-search-results-section');
     const resultsList = tabContent.querySelector('.results-list');
     const resultsTitle = tabContent.querySelector('.results-title-h3');
     const fallbackNotice = tabContent.querySelector('.search-fallback-notice');
@@ -381,7 +382,19 @@ export function setupSearch(options) {
             console.error(`Error loading data for ${tabId}:`, error);
         });
 
-    const performSearch = (query) => {
+    const scrollToResults = () => {
+        if (!resultsSection) return;
+        requestAnimationFrame(() => {
+            const headerHeight = document.querySelector('.header')?.offsetHeight || 80;
+            const targetTop = resultsSection.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: 'smooth'
+            });
+        });
+    };
+
+    const performSearch = (query, shouldScroll = false) => {
         if (!searchData) {
             return;
         }
@@ -397,6 +410,9 @@ export function setupSearch(options) {
             });
         } else {
             displayResults(outcome);
+        }
+        if (shouldScroll) {
+            scrollToResults();
         }
     };
 
@@ -444,7 +460,7 @@ export function setupSearch(options) {
             btn.textContent = `${term}（${count}件）`;
             btn.addEventListener('click', () => {
                 input.value = term;
-                performSearch(term);
+                performSearch(term, true);
             });
             chipList.appendChild(btn);
         });
@@ -596,7 +612,7 @@ export function setupSearch(options) {
         event.preventDefault();
         const query = input.value.trim();
         if (query) {
-            performSearch(query);
+            performSearch(query, true);
         }
     });
 }

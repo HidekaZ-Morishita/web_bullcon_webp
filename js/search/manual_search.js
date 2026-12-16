@@ -1,6 +1,6 @@
 // search/manual-search.js
 
-import { setupSearch, normalizeString, executeSearchWithFallback } from './common_search.js?v=20261209_03';
+import { setupSearch, normalizeString, executeSearchWithFallback } from './common_search.js?v=20261216';
 
 export function initializeManualSearch() {
     if (document.getElementById('manual-search-autocomplete-list')) {

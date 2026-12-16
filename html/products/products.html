@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Bullcon (フジ電機工業) の全製品一覧ページ。テレビキャンセラー、LED製品、その他カーエレクトロニクス製品をカテゴリから探せます。愛車を快適にする製品を見つけてください。">
     <title>製品一覧 | Bullcon - フジ電機工業株式会社</title>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/header.css">
+    <link rel="stylesheet" href="../../css/style.css?v=20261216">
+    <link rel="stylesheet" href="../../css/header.css?v=20261216">
     <link rel="stylesheet" href="../../css/footer.css">
-    <link rel="stylesheet" href="../../css/products/products.css">
+    <link rel="stylesheet" href="../../css/products/products.css?v=20261216_03">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -34,16 +34,21 @@
                 <span class="section-title-en">PRODUCTS</span>
                 <span class="section-title-jp">製品一覧</span>
             </h2>
-        <div id="mobile-category-menu" class="mobile-menu-container">
-            <button id="mobile-menu-toggle-btn" class="mobile-menu-toggle"></button>
-            <div class="mobile-menu-header">
-                <h3 class="mobile-menu-title">カテゴリ</h3>
-                <button id="close-menu-btn" class="close-menu-btn">&times;</button>
+        <div id="mobile-category-filter" class="mobile-category-filter">
+            <button type="button" id="mobile-category-trigger" class="mobile-category-trigger" aria-expanded="false">
+                <span class="mobile-category-current-wrap">
+                    <span class="mobile-category-label">カテゴリ</span>
+                    <span id="mobile-category-current" class="mobile-category-current">すべて</span>
+                </span>
+                <span class="mobile-category-trigger-action">
+                    <span class="mobile-category-action-text">絞り込む</span>
+                    <span class="mobile-category-chevron" aria-hidden="true">▼</span>
+                </span>
+            </button>
+            <div id="mobile-category-panel" class="mobile-category-panel">
+                <ul id="mobile-category-list" class="mobile-category-list"></ul>
             </div>
-            <ul id="mobile-category-list" class="mobile-category-list">
-            </ul>
         </div>
-        <div class="mobile-menu-overlay"></div>
 
         <div class="products-container">
             <aside class="products-sidebar">
@@ -68,7 +73,7 @@
 
 <script src="../../js/header.js"></script>
 <script src="../../js/footer.js"></script>
-<script src="../../js/products/products.js"></script>
+<script src="../../js/products/products.js?v=20261216_03"></script>
 
 </body>
 </html>

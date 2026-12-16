@@ -429,15 +429,30 @@
     #search-input {
         width: 100%;
         margin-bottom: 10px;
-        padding: 10px;
+        padding: 10px 12px;
+        font-size: 16px;
         box-sizing: border-box;
     }
     #search-button {
         width: 100%;
-        padding: 10px 15px;
+        padding: 11px 15px;
     }
     
     /* タブグループの横スクロール対応と余白調整 */
+    .tabs-wrapper {
+        position: relative;
+    }
+    .tabs-wrapper::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 28px;
+        height: 44px;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.96));
+        pointer-events: none;
+        z-index: 3;
+    }
     .tabs-group {
         justify-content: flex-start;
         white-space: nowrap;
@@ -445,12 +460,14 @@
         -webkit-overflow-scrolling: touch;
         gap: 10px;
         padding-bottom: 10px;
+        padding-right: 24px;
     }
     .tabs-group::before {
         height: 1px;
     }
     .news-type-group {
         margin-bottom: 10px;
+        padding-right: 0;
     }
     .news-type-group .tab-item {
         flex-grow: 1;
@@ -467,7 +484,7 @@
         min-width: 70px;
     }
     .tab-item {
-        padding: 6px 8px;
+        padding: 10px 10px;
     }
     .tab-item.active::after {
         bottom: -10px;

@@ -111,7 +111,7 @@
 /* レスポンシブ対応 */
 @media (max-width: 600px) {
     .announcement-article {
-        margin: 20px 15px;
-        padding: 20px;
+        margin: 10px 0;
+        padding: 18px 14px;
     }
 }

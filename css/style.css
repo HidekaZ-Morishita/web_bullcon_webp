@@ -53,12 +53,6 @@ body {
     padding-top: 115px; /* ヘッダー分下げる */
 }
 
-@media (max-width: 800px) {
-    body {
-        padding-top: 70px;
-    }
-}
-
 :target {
     scroll-margin-top: 120px;
 }
@@ -70,6 +64,37 @@ body {
     padding: 25px 20px 30px 20px;
     min-height: 100vh;
     z-index: 999;
+}
+
+@media (max-width: 800px) {
+    body {
+        padding-top: 64px; /* モバイル固定ヘッダー実高さ分 */
+    }
+
+    :target {
+        scroll-margin-top: 76px;
+    }
+
+    .container {
+        padding: 16px 15px 30px 15px;
+    }
+
+    /* iOS Safari でフォームタップ時の自動ズームを防止 */
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        font-size: 0.85rem;
+    }
 }
 
 body {
@@ -171,17 +196,16 @@ a:hover {
 ==================================*/
 @media (max-width: 600px) {
     :root {
-        font-size: 87.5%;
+        font-size: 93.75%;
     }
     .container {
-        margin-top: 80px;
-        margin-bottom: 50px;
-        padding: 0 15px; /* モバイル向けに左右の余白を調整 */
+        margin-top: 0;
+        margin-bottom: 40px;
+        padding: 16px 15px 30px 15px; /* モバイル向けに左右と上部の余白を調整 */
     }
 
     body {
-        line-height: 1.6; /* 行の高さを調整して可読性を向上 */
-        padding-top: 0;
+        line-height: 1.65; /* 行の高さを調整して可読性を向上 */
     }
 
     .section-title {

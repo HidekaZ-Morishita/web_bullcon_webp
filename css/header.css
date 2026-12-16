@@ -622,11 +622,12 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    margin-right: 15px;
-    width: 22px;
-    height: 16px;
+    margin-right: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 14px 11px;
+    box-sizing: border-box;
     cursor: pointer;
-    padding: 0;
     background: none;
     border: none;
     align-items: center;
@@ -642,7 +643,7 @@
   }
   
   .hamburger-menu.is-active span:nth-child(1) {
-    transform: rotate(45deg) translate(5px, 5px);
+    transform: translateY(7px) rotate(45deg);
   }
   
   .hamburger-menu.is-active span:nth-child(2) {
@@ -650,7 +651,7 @@
   }
   
   .hamburger-menu.is-active span:nth-child(3) {
-    transform: rotate(-45deg) translate(4px, -5px);
+    transform: translateY(-7px) rotate(-45deg);
   }
   
   .header,
@@ -733,7 +734,8 @@
     flex: 1;
     border: none;
     background: transparent;
-    font-size: 0.9rem;
+    font-size: 16px;
+    min-height: 36px;
     color: #1e293b;
     outline: none;
   }
@@ -763,9 +765,9 @@
   .mobile-badge-shop {
     flex: 1;
     text-align: center;
-    padding: 8px 4px;
+    padding: 10px 4px;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-weight: 700;
     text-decoration: none;
     transition: all 0.2s ease;

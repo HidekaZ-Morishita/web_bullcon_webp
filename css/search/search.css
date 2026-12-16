@@ -280,6 +280,16 @@
         gap: 10px;
     }
 
+    .search-section,
+    .site-search-results-section,
+    .manual-search-results-section {
+        padding: 18px 14px;
+    }
+
+    .search-section {
+        margin-bottom: 24px;
+    }
+
     .search-form {
         height: auto;
         flex-direction: column;
@@ -288,6 +298,7 @@
     .site-search-input,
     .manual-search-input {
         max-width: 100%;
+        font-size: 16px;
         margin-bottom: 10px;
     }
 

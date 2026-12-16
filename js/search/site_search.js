@@ -6,7 +6,7 @@ import {
     executeSearchWithFallback,
     buildProductMetaMap,
     resolveProductMeta
-} from './common_search.js?v=20261209_03';
+} from './common_search.js?v=20261216';
 
 document.addEventListener('DOMContentLoaded', () => {
     let productMetaMap = null;
