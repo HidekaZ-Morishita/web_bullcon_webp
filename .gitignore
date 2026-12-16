@@ -7,6 +7,9 @@
 
 # サーバー生成ファイル・ログ・キャッシュ
 /api/web_page/counter.json
+/api/web_page/counter.json.bak
+/api/web_page/counter.json.tmp*
+/api/web_page/counter.lock
 /api/web_page/logs/*
 /cache/
 /html/search/search_data.json
