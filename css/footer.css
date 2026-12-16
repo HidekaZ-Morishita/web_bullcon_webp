@@ -140,6 +140,12 @@
 }
 
 /* レスポンシブ対応 */
+@media (max-width: 800px) {
+    .footer-links .footer-pc-only {
+        display: none;
+    }
+}
+
 @media (max-width: 600px) {
     .footer-sections {
         flex-direction: column;
