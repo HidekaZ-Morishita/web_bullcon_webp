@@ -4,6 +4,7 @@
 .recruit-container {
     max-width: 1000px;
     margin: 0 auto;
+    box-sizing: border-box;
 }
 
 /* イントロ・メッセージセクション */
@@ -213,14 +214,39 @@
         grid-template-columns: 1fr;
     }
 
+    .recruit-detail-header {
+        padding: 24px 18px;
+        margin-bottom: 30px;
+        box-sizing: border-box;
+    }
+
+    .recruit-section-title {
+        margin-bottom: 18px;
+    }
+
+    .conditions-table,
+    .conditions-table tbody,
+    .conditions-table tr,
     .conditions-table th,
     .conditions-table td {
         display: block;
         width: 100%;
+        box-sizing: border-box;
     }
 
     .conditions-table th {
         background-color: #f0f0f0;
-        padding: 10px 20px;
+        padding: 10px 14px;
+        border-bottom: none;
+    }
+
+    .conditions-table td {
+        padding: 12px 14px 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .link-to-engage {
+        text-align: center;
+        padding-right: 0;
     }
 }
