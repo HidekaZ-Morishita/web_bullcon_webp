@@ -83,18 +83,34 @@
         align-items: center;
     }
 
-    /* 日付とタイトル */
+    /* 日付＋Newバッジを1行目、タイトルを2行目に固定して全行を揃える */
     .announcements-list li a {
         flex-direction: row;
         flex-wrap: wrap;
-        align-items: flex-start;
+        align-items: center;
         gap: 4px 10px;
     }
 
     /* 日付のスタイルを調整 */
     .announcements-list .announcement-date {
+        order: 1;
         min-width: auto;
         margin-right: 0;
+        font-size: 0.84rem;
+    }
+
+    .announcements-list .new-badge {
+        order: 2;
+        margin-right: 0;
+        font-size: 0.72rem;
+        padding: 1px 8px;
+    }
+
+    .announcements-list .announcement-title-text {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        line-height: 1.5;
     }
 }
 

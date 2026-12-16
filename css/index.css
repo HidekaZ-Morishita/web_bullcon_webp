@@ -545,6 +545,38 @@
         padding: 0;
     }
 
+    /* トップページのお知らせ一覧も日付＋Newを1行目、タイトルを2行目で統一 */
+    .announcements-list {
+        padding: 0 4px;
+    }
+
+    .announcements-list li a {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+    }
+
+    .announcements-list .announcement-date {
+        order: 1;
+        min-width: auto;
+        margin-right: 0;
+        font-size: 0.84rem;
+    }
+
+    .announcements-list .new-badge {
+        order: 2;
+        margin-right: 0 !important;
+        font-size: 0.72rem;
+        padding: 1px 8px;
+    }
+
+    .announcements-list li a > span:not(.announcement-date):not(.new-badge) {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        line-height: 1.5;
+    }
+
     /* モバイルでは入れ子スクロールを撤廃し最新5件をコンパクト表示 */
     .top-products-news-container {
         max-height: none;
