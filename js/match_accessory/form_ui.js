@@ -138,11 +138,12 @@ async function generateSpecificProductForm(formContainer, productInfo, state) {
                                 <span>/</span>
                                 <select id="month-select" class="form-select"></select>
                             </div>
+                            <div class="year-month-note">※月が未入力の場合は12月固定で検索されます</div>
                         `;
                         formContainer.appendChild(yearMonthGroup);
 
                         populateOptions(document.getElementById('year-select'), CAR_YEARS, '年');
-                        populateOptions(document.getElementById('month-select'), MONTHS, '月 (未入力：12月固定)');
+                        populateOptions(document.getElementById('month-select'), MONTHS, '月');
 
                         if (selectedYear) document.getElementById('year-select').value = selectedYear;
                         if (selectedMonth) document.getElementById('month-select').value = selectedMonth;
@@ -231,7 +232,7 @@ export async function renderForm(containerId, state) {
         const isMinLength = reversePartNumber.trim().length >= 3;
         reverseGroup.innerHTML = `
             <label for="reverse-part-input">製品品番</label>
-            <input type="text" id="reverse-part-input" class="form-input" placeholder="製品品番を入力してください (例: ADM-102, SWC-N008)" value="${reversePartNumber}">
+            <input type="text" id="reverse-part-input" class="form-input" placeholder="例: ADM-102, SWC-N008" value="${reversePartNumber}">
             <div class="reverse-search-note">
                 ※ 3文字以上で入力してください。製品カテゴリを跨いで横断検索します。<br>
                 <span class="note-warning-red">※ 一部の製品データは未登録のため、正しい品番であっても表示されない場合がございます。リストにない製品は <a href="./match_pdf.html" target="_blank" rel="noopener noreferrer" style="color:#00479d; font-weight:bold; text-decoration:underline;">製品適合表 (PDF)</a> にて直接ご確認ください。</span>
@@ -252,11 +253,11 @@ export async function renderForm(containerId, state) {
         const productGroup = document.createElement('div');
         productGroup.className = 'form-group';
         productGroup.innerHTML = `
-            <label for="product-select">製品名</label>
-            <select id="product-select" class="form-select"></select>
             <div class="form-field-missing-hint">
                 ※リストに存在しない製品については、お手数おかけしますが <a href="./match_pdf.html" target="_blank" rel="noopener noreferrer">製品適合表 (PDF)</a> にてPDFを直接ご確認ください。
             </div>
+            <label for="product-select">製品名</label>
+            <select id="product-select" class="form-select"></select>
         `;
         formContainer.appendChild(productGroup);
 

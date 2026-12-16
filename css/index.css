@@ -502,8 +502,8 @@
   レスポンシブ対応
 ==================================*/
 
-/* PC表示 (600px以上) */
-@media (min-width: 600px) {
+/* PC表示 (601px以上) */
+@media (min-width: 601px) {
     .hero-slider {
         display: block;
         padding-top: 25.52%;
@@ -518,8 +518,9 @@
 /* モバイル表示 (600px以下) */
 @media (max-width: 600px) {
     .container {
-        margin-top: 40px;
-        /*topページだけデザイン調整のためContainer marginを上書き*/
+        margin-top: 0;
+        padding-top: 12px;
+        /* モバイル固定ヘッダーの下から自然な余白でヒーローバナーを表示 */
     }
 
     .hero-slider {

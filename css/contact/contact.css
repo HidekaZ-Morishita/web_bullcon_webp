@@ -151,6 +151,14 @@
 
 /* レスポンシブ対応 */
 @media (max-width: 600px) {
+    .contact-form {
+        padding: 18px 14px;
+    }
+
+    .important-notes {
+        padding: 16px 14px;
+    }
+
     .form-item {
         flex-direction: column;
         align-items: flex-start;
@@ -164,11 +172,43 @@
     
     .label-area label {
         display: block;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
+    }
+
+    .input-area input[type="text"],
+    .input-area input[type="email"],
+    .input-area input[type="tel"],
+    .input-area textarea {
+        font-size: 16px;
+        padding: 10px;
     }
 
     .input-area.mail-address input {
         width: 100%;
         margin-bottom: 10px;
+    }
+
+    .form-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .submit-button,
+    .reset-button {
+        width: 100%;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .submit-button {
+        order: 1;
+        padding: 14px 20px;
+    }
+
+    .reset-button {
+        order: 2;
+        padding: 11px 20px;
     }
 }

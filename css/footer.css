@@ -46,10 +46,12 @@
 }
 
 .footer-links li {
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .footer-links a {
+    display: inline-block;
+    padding: 4px 0;
     color: var(--color-body-text-dark);
     text-decoration: none;
     transition: color 0.3s ease;
@@ -78,17 +80,34 @@
 }
 
 /* SNSアイコンのスタイル */
+.footer-sns {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .footer-sns a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     background-color: var(--color-background);
-    padding: 15px 2px 0 3px;
-    margin-left: 15px;
-    border-radius: 10%;
-    transition: color 0.3s ease;
+    padding: 0;
+    margin-left: 0;
+    border-radius: 8px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.footer-sns a:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
 }
 
 .footer-sns img {
-    height: 25px;
+    height: 22px;
     width: auto;
+    display: block;
 }
 
 /*==================================
@@ -129,29 +148,24 @@
     .footer-section {
         min-width: auto;
     }
+    .footer-links a {
+        padding: 6px 0;
+    }
     .footer-bottom {
         flex-direction: column;
         align-items: flex-start;
-        gap: 10px;
+        gap: 14px;
     }
     .footer-copyright {
         order: 2; /* スマホではコピーライトを下に表示 */
     }
     .footer-sns {
         order: 1;
-        margin-left: -15px; /* 左揃えの調整 */
+        margin-left: 0;
     }
     .back-to-top {
         width: 40px;
         height: 40px;
         right: 15px;
-    }
-    /* SNSアイコンのスタイル */
-    .footer-sns a {
-        background-color: var(--color-background);
-        padding: 15px 3px 0 3px;
-        margin-left: 15px;
-        border-radius: 10%;
-        transition: color 0.3s ease;
     }
 }

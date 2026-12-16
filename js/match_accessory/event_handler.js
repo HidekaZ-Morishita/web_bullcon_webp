@@ -1,6 +1,6 @@
-import { renderForm, checkFieldsFilled } from './form_ui.js?v=20261207';
+import { renderForm, checkFieldsFilled } from './form_ui.js?v=20261216_05';
 import { PRODUCTS_DATA } from './data_mapper.js?v=20261207';
-import { handleSearchResults, handleReverseSearchResults } from './result_renderer.js';
+import { handleSearchResults, handleReverseSearchResults } from './result_renderer.js?v=20261216_02';
 import { initializeAndGetMonitorNumber } from './match.js';
 
 let formState = {

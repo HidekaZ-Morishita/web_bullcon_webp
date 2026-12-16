@@ -127,13 +127,15 @@
 .mobile-menu-container {
     position: fixed;
     top: 0;
-    left: -60%;
-    width: 60%;
+    left: -82%;
+    width: 78%;
+    max-width: 300px;
     height: 100%;
     background-color: var(--color-background);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     transition: left 0.3s ease-in-out;
     z-index: 1001;
+    overflow-y: auto;
 }
 
 .mobile-menu-container.is-open {
@@ -221,26 +223,27 @@
     }
 
     .mobile-menu-toggle {
-        display: block;
         position: absolute;
-        color: #333;
-        top: 100px;
+        color: #00479d;
+        top: 84px;
         left: 100%;
         transform: translateX(0);
-        width: 10px;
+        min-width: 36px;
+        min-height: 44px;
         text-align: left;
-        background-color: rgba(0, 0, 0, 0.05);
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        background-color: rgba(255, 255, 255, 0.96);
+        border: 1px solid #cbd5e1;
         border-left: none;
-        padding: 15px 15px 15px 10px;
+        padding: 12px 14px 12px 10px;
         font-size: var(--font-size-body-text);
         font-weight: bold;
         cursor: pointer;
-        border-radius: 0 4px 4px 0;
-        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        border-radius: 0 8px 8px 0;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.14);
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
         align-items: center;
+        box-sizing: border-box;
     }
 
     .mobile-menu-toggle::after {
@@ -256,14 +259,15 @@
     
     .product-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
     }
 
     .product-details {
-        line-height: 1.1;
+        line-height: 1.45;
     }
 }
 
-@media (min-width: 600px) {
+@media (min-width: 601px) {
     .mobile-menu-toggle,
     .mobile-menu-container,
     .mobile-menu-overlay {

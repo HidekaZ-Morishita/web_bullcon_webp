@@ -64,6 +64,19 @@ function handleCheckboxChange(event) {
     setSavedItemsMap(savedData);
 }
 
+function scrollToResultArea() {
+    const resultEl = document.getElementById('result');
+    if (!resultEl) return;
+    requestAnimationFrame(() => {
+        const headerHeight = document.querySelector('.header')?.offsetHeight || 80;
+        const targetTop = resultEl.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+        window.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: 'smooth'
+        });
+    });
+}
+
 export async function handleSearchResults(params, headerData, pdfPath) {
     const tableContainer = document.getElementById('results-table-container');
     const exportPdfButton = document.getElementById('export-pdf-button');
@@ -135,6 +148,8 @@ export async function handleSearchResults(params, headerData, pdfPath) {
                 pdfLink.textContent = '適合品番は見つかりませんでした。詳しくはPDFをご参照ください。';
             }
         }
+    } finally {
+        scrollToResultArea();
     }
 }
 
@@ -576,7 +591,7 @@ export async function handleReverseSearchResults(partNumber) {
             group.items.forEach(item => {
                 const uniqueKey = `${item.maker || ''}|${item.car_model || ''}|${item.model_number || ''}|${item.monitor_number || ''}`;
                 const matchedItem = existingGroup.items.find(existing => `${existing.maker || ''}|${existing.car_model || ''}|${existing.model_number || ''}|${existing.monitor_number || ''}` === uniqueKey);
-                
+
                 if (matchedItem) {
                     // 同一車種の場合は適合品番を統合
                     if (item.matched_part_number && matchedItem.matched_part_number !== item.matched_part_number) {
@@ -638,7 +653,7 @@ export async function handleReverseSearchResults(partNumber) {
                 const tr = document.createElement('tr');
                 const rawPartNo = item.matched_part_number || item.main_unit_part_number || item.part_number || item.switch_part_number || '-';
                 const partNoHtml = renderPartNumberWithLinks(rawPartNo);
-                
+
                 if (group.has_car_model) {
                     let dateText = item.print_date || '';
                     if (!dateText) {
@@ -667,11 +682,11 @@ export async function handleReverseSearchResults(partNumber) {
 
 
             table.appendChild(tbody);
-            
+
             const tableWrapper = document.createElement('div');
             tableWrapper.className = 'reverse-table-wrapper';
             tableWrapper.appendChild(table);
-            
+
             groupDiv.appendChild(tableWrapper);
             wrapper.appendChild(groupDiv);
 
@@ -690,7 +705,9 @@ export async function handleReverseSearchResults(partNumber) {
             messageContainer.textContent = '逆引き検索中にエラーが発生しました。';
             messageContainer.style.display = 'block';
         }
+    } finally {
+        scrollToResultArea();
     }
 }
 
-
+

@@ -72,14 +72,14 @@
 /* --- レスポンシブ対応の追加 --- */
 @media (max-width: 600px) {
 
-    /* お知らせセクションの左右パディングを調整 */
+    /* お知らせセクションの二重余白を解消 */
     .announcements-section {
-        padding: 0 15px;
+        padding: 0;
     }
 
     /* お知らせリストのパディングを調整 */
     .announcements-list li {
-        padding: 12px 15px;
+        padding: 14px 4px;
         align-items: center;
     }
 
@@ -88,11 +88,13 @@
         flex-direction: row;
         flex-wrap: wrap;
         align-items: flex-start;
+        gap: 4px 10px;
     }
 
     /* 日付のスタイルを調整 */
     .announcements-list .announcement-date {
         min-width: auto;
+        margin-right: 0;
     }
 }
 
@@ -151,13 +153,15 @@
 /* レスポンシブ対応 - ページネーション */
 @media (max-width: 600px) {
     .pagination-container {
-        gap: 3px;
+        gap: 6px;
         margin-top: 20px;
     }
 
     .pagination-button {
-        padding: 6px 8px;
-        min-width: 30px;
+        padding: 8px 10px;
+        min-width: 38px;
+        min-height: 38px;
+        box-sizing: border-box;
     }
 }
 
