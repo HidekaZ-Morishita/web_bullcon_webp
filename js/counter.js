@@ -15,10 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
     `;
 
-    // API呼び出し
-    fetch('./api/web_page/counter.php')
-        .then(response => response.json())
+    // API呼び出し（キャッシュ無効化）
+    fetch('./api/web_page/counter.php?_=' + Date.now(), {
+        cache: 'no-store'
+    })
+        .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
         .then(data => {
+            if (typeof data.total !== 'number') throw new Error('Invalid counter payload');
             document.getElementById('counter-total').textContent = data.total.toLocaleString();
         })
         .catch(error => {
