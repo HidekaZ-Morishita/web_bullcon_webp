@@ -1,6 +1,9 @@
 name: Scheduled Release
 
 on:
+  push:
+    branches:
+      - reserve
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -9,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  reserve-deploy:
+  reserve-sync-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,57 +20,103 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check reserve time and merge to main
-        id: merge_step
-        env:
-          TZ: Asia/Tokyo
+      # 1. reserve に push されたら test ブランチへ即時反映（確認用）
+      - name: Sync reserve to test immediately
+        if: github.event_name == 'push' && github.ref == 'refs/heads/reserve'
         run: |
+          set -euo pipefail
+          git fetch origin reserve test
+          git checkout -B test origin/reserve
+          git push --force-with-lease origin test
+          echo "reserve の内容を test ブランチへ即時反映しました。"
+
+      # 2. 予約時刻チェックと main へのマージ（schedule / workflow_dispatch 時）
+      - name: Check reserve time and merge to main
+        if: github.event_name != 'push'
+        env:
+          TZ: UTC
+          # 予約時刻から24時間（86400秒）以上経過した過去分は誤発火防止のためスキップ
+          MAX_DELAY_SEC: 86400
+        run: |
+          set -euo pipefail
           git fetch origin reserve main
 
-          # reserve ブランチの最新コミットメッセージから予約日時を取得
-          COMMIT_MSG=$(git log -1 --pretty=format:"%s" origin/reserve)
-          echo "Reserve Commit Message: $COMMIT_MSG"
-
-          if [[ "$COMMIT_MSG" =~ \[reserve:[[:space:]]*([0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]][0-9]{2}:[0-9]{2})\] ]]; then
-            RESERVE_TIME="${BASH_REMATCH[1]}"
-            RESERVE_SEC=$(date -d "$RESERVE_TIME +09:00" +%s)
-            CURRENT_SEC=$(date +%s)
-
-            if [ "$CURRENT_SEC" -lt "$RESERVE_SEC" ]; then
-              echo "まだ予約時刻（${RESERVE_TIME} JST）前です。スキップします。"
-              echo "merged=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            echo "予約時刻（${RESERVE_TIME} JST）を過ぎています。main へ reserve をマージします。"
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-
-            git checkout -B main origin/main
-            git pull origin main
-
-            if ! git merge --no-edit origin/reserve; then
-              echo "競合が発生したため reserve 側（theirs）を優先して解決します。"
-              git checkout --theirs -- .
-              git add -A
-              git commit --no-edit
-            fi
-
-            git push origin main
-
-            # 再実行ループを防ぐため、reserve ブランチに完了コミットを入れてプッシュ
-            git checkout -B reserve origin/reserve
-            git commit --allow-empty -m "予約公開完了（${RESERVE_TIME}）"
-            git push origin reserve
-
-            echo "merged=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "[reserve: ...] が見つからないためスキップします。"
-            echo "merged=false" >> "$GITHUB_OUTPUT"
+          # 差分がなければスキップ
+          if [ -z "$(git diff --name-only origin/main..origin/reserve)" ]; then
+            echo "origin/main と origin/reserve に差分がないためスキップします。"
+            exit 0
           fi
 
-      - name: Deploy / Update process
-        if: steps.merge_step.outputs.merged == 'true'
-        run: |
-          echo "ここに本番反映のコマンドを記述します"
-          # 例: サーバーへの転送やビルドスクリプトなど
+          RESERVE_SHA=$(git rev-parse origin/reserve)
+          MAIN_BEFORE_SHA=$(git rev-parse origin/main)
+          COMMIT_MSG=$(git log -1 --pretty=format:"%s" origin/reserve)
+          echo "Reserve SHA: ${RESERVE_SHA}"
+          echo "Main Before SHA: ${MAIN_BEFORE_SHA}"
+          echo "Reserve Commit Message: ${COMMIT_MSG}"
+
+          # JST枠（自動UTC変換）優先、なければUTC枠をそのまま使用
+          if [[ "$COMMIT_MSG" =~ \[reserve_jst:[[:space:]]*([0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]][0-9]{2}:[0-9]{2})\] ]]; then
+            RESERVE_JST="${BASH_REMATCH[1]}"
+            RESERVE_SEC=$(date -d "${RESERVE_JST} +09:00" +%s)
+            RESERVE_UTC=$(date -u -d "@${RESERVE_SEC}" "+%Y-%m-%d %H:%M")
+            TIME_SOURCE="JST->UTC"
+          elif [[ "$COMMIT_MSG" =~ \[reserve:[[:space:]]*([0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]][0-9]{2}:[0-9]{2})\] ]]; then
+            RESERVE_UTC="${BASH_REMATCH[1]}"
+            RESERVE_SEC=$(date -u -d "${RESERVE_UTC} UTC" +%s)
+            RESERVE_JST=$(TZ=Asia/Tokyo date -d "@${RESERVE_SEC}" "+%Y-%m-%d %H:%M")
+            TIME_SOURCE="UTC"
+          else
+            echo "[reserve_jst: YYYY-MM-DD HH:MM] または [reserve: YYYY-MM-DD HH:MM] が見つからないためスキップします。"
+            exit 0
+          fi
+
+          CURRENT_SEC=$(date -u +%s)
+          CURRENT_UTC=$(date -u "+%Y-%m-%d %H:%M")
+          CURRENT_JST=$(TZ=Asia/Tokyo date -d "@${CURRENT_SEC}" "+%Y-%m-%d %H:%M")
+          DIFF_SEC=$((CURRENT_SEC - RESERVE_SEC))
+
+          echo "Source: ${TIME_SOURCE}"
+          echo "Reserve Time: ${RESERVE_UTC} UTC / ${RESERVE_JST} JST"
+          echo "Current Time: ${CURRENT_UTC} UTC / ${CURRENT_JST} JST"
+
+          if [ "$CURRENT_SEC" -lt "$RESERVE_SEC" ]; then
+            echo "まだ予約時刻（${RESERVE_UTC} UTC / ${RESERVE_JST} JST）前です。スキップします。"
+            exit 0
+          fi
+
+          if [ "$DIFF_SEC" -gt "$MAX_DELAY_SEC" ]; then
+            echo "予約時刻から ${DIFF_SEC} 秒経過（上限 ${MAX_DELAY_SEC} 秒）。過去分のためスキップします。"
+            exit 0
+          fi
+
+          echo "予約時刻を過ぎています。main へ reserve をマージします。"
+          git diff --stat origin/main..origin/reserve || true
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B main origin/main
+
+          if ! git merge --no-edit origin/reserve; then
+            echo "競合が発生したため、競合ファイルのみ reserve 側（theirs）を優先して解決します。"
+            git diff --name-only --diff-filter=U
+            git diff --name-only --diff-filter=U | xargs -r git checkout --theirs --
+            git add -A
+            git commit --no-edit
+          fi
+
+          # 直前 main にあったファイルの意図しない消失を検知
+          DELETED_FROM_MAIN=$(git diff --name-only --diff-filter=D "${MAIN_BEFORE_SHA}" HEAD || true)
+          if [ -n "$DELETED_FROM_MAIN" ]; then
+            echo "警告: 直前の main に存在していたファイルが削除されています:"
+            echo "$DELETED_FROM_MAIN"
+            echo "安全のため main への push を中断します。"
+            exit 1
+          fi
+
+          git push origin main
+
+          # 再実行ループ防止のため reserve に完了コミット（UTC / JST 併記）
+          git checkout -B reserve origin/reserve
+          git commit --allow-empty -m "予約公開完了（${RESERVE_UTC} UTC / ${RESERVE_JST} JST）"
+          git push origin reserve
