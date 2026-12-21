@@ -196,6 +196,56 @@ function formatCellText(raw) {
     return String(raw).replace(/\\r\\n|\\n|\r?\n/g, '<br>');
 }
 
+/**
+ * DBの省略型式表記（XEAM11.15, MXPK11.13.16.18, AZSH36W,37W, RV3/4 等）を展開した検索用文字列を返す
+ */
+function expandModelNumbersForSearch(raw) {
+    if (!raw) return '';
+    const normalized = String(raw)
+        .replace(/\\r\\n|\\n|\\r/g, ' ')
+        .replace(/[！-～]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[\r\n\t（）()【】「」]+/g, ' ')
+        .toUpperCase();
+    const parts = normalized.split(/([.,\/・･、\s]+)/);
+    const expanded = [];
+    let currentPrefix = '';
+    let lastCode = '';
+    let lastDelim = '';
+
+    for (const part of parts) {
+        if (!part) continue;
+        if (/^[.,\/・･、\s]+$/.test(part)) {
+            lastDelim = part.trim();
+            continue;
+        }
+        const tok = part.replace(/[^A-Z0-9\-#]/g, '');
+        if (!tok) continue;
+
+        if (/^[A-Z]/.test(tok)) {
+            if (lastDelim === '/' && /^[A-Z]{1,2}$/.test(tok) && lastCode && /[0-9]/.test(lastCode)) {
+                const m = lastCode.match(/^([A-Z0-9\-]+[0-9])[A-Z]*$/);
+                if (m) {
+                    const code = m[1] + tok;
+                    expanded.push(code);
+                    lastCode = code;
+                    lastDelim = '';
+                    continue;
+                }
+            }
+            expanded.push(tok);
+            lastCode = tok;
+            const pm = tok.match(/^([A-Z]+)[0-9#]/);
+            if (pm) currentPrefix = pm[1];
+        } else if (/^[0-9]/.test(tok)) {
+            const code = currentPrefix ? (currentPrefix + tok) : tok;
+            expanded.push(code);
+            lastCode = code;
+        }
+        lastDelim = '';
+    }
+    return expanded.join(' ');
+}
+
 function resolveSubHeaderLabel(subHeader, selectedMaker) {
     if (subHeader.label === 'nav_col_2') {
         return selectedMaker === MAKER_HONDA
@@ -1127,8 +1177,11 @@ function generateCompactLatestTable(data, headerData, productKey, maker, option,
         row.className = 'latest-main-row';
         row.dataset.rowIndex = String(idx);
 
-        // クイック絞り込み用の全文テキスト（省略される仕様・品番含む）
+        // クイック絞り込み用の全文テキスト（省略される仕様・品番・省略表記展開済みの型式含む）
         const searchablePieces = allColumns.map(c => item[c.key] || '');
+        if (item.model_number) {
+            searchablePieces.push(expandModelNumbersForSearch(item.model_number));
+        }
         row.dataset.searchText = normalizeFilterText(searchablePieces.join(' '));
         row.dataset.carDisplay = cleanCarDisplayName(item.car_model || '');
 
@@ -1407,11 +1460,26 @@ function rowMatchesYearMonth(startDate, endDate, filterYear, filterMonth) {
     return true;
 }
 
-function renderStandardQuickFilterBar({ maker, model, year, option, directInput, totalCount, items = [] }) {
+function renderStandardQuickFilterBar({
+    productKey,
+    productName,
+    maker,
+    model,
+    year,
+    option,
+    directInput,
+    headerData,
+    totalCount,
+    items = []
+}) {
     clearLatestQuickFilter();
     const resultEl = document.getElementById('result');
     const tableContainer = document.getElementById('results-table-container');
     if (!resultEl || !tableContainer) return;
+
+    const isMaker = option === 'maker';
+    let activeRange = 'all'; // 直接入力は指定型式・品番の全世代を表示するのが自然
+    let allExpanded = false;
 
     const bar = document.createElement('div');
     bar.id = 'latest-quick-filter-bar';
@@ -1419,31 +1487,53 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
 
     const summary = document.createElement('div');
     summary.className = 'latest-quick-summary';
-    const isMaker = option === 'maker';
+    const prefix = productName ? `${productName} / ` : '';
     let titleText;
     if (isMaker) {
         if (directInput) {
-            titleText = `型式検索「${directInput}」（メーカーオプション）`;
+            titleText = `${prefix}型式「${directInput}」（メーカーオプション）`;
         } else {
             const parts = [maker, model].filter(Boolean);
-            titleText = `${parts.join(' / ')}（メーカーオプション）`;
+            titleText = `${prefix}${parts.join(' / ')}（メーカーオプション）`;
         }
     } else {
         if (directInput) {
-            titleText = `モニター品番検索「${directInput}」（ディーラーオプション）`;
+            titleText = `${prefix}モニター品番「${directInput}」（ディーラーオプション）`;
         } else {
             const parts = [];
             if (maker) parts.push(maker);
             if (year) parts.push(`${year}年モデル`);
             titleText = parts.length > 0
-                ? `${parts.join(' / ')}（ディーラーオプション）`
-                : 'ディーラーオプション検索結果';
+                ? `${prefix}${parts.join(' / ')}（ディーラーオプション）`
+                : `${prefix}ディーラーオプション検索結果`;
         }
     }
     summary.innerHTML = `<span class="latest-summary-title"></span><span class="latest-summary-meta"></span>`;
     summary.querySelector('.latest-summary-title').textContent = titleText;
     const countSpan = summary.querySelector('.latest-summary-meta');
     countSpan.textContent = `全 ${totalCount} 件`;
+
+    const expandAllBtn = document.createElement('button');
+    expandAllBtn.type = 'button';
+    expandAllBtn.className = 'result-expand-all-btn';
+    expandAllBtn.textContent = '詳細をすべて展開 ▾';
+    expandAllBtn.addEventListener('click', () => {
+        allExpanded = !allExpanded;
+        const mainRows = tableContainer.querySelectorAll('.result-table tbody tr.latest-main-row');
+        mainRows.forEach(tr => {
+            if (tr.style.display !== 'none' && typeof tr._setDetailOpen === 'function') {
+                tr._setDetailOpen(allExpanded);
+            }
+        });
+        expandAllBtn.textContent = allExpanded ? '詳細をすべて閉じる ▴' : '詳細をすべて展開 ▾';
+    });
+    summary.appendChild(expandAllBtn);
+
+    const tipSpan = document.createElement('span');
+    tipSpan.className = 'latest-summary-tip';
+    tipSpan.textContent = '※ 行クリックで価格・機能・備考の詳細を展開';
+    summary.appendChild(tipSpan);
+
     bar.appendChild(summary);
 
     const filterBox = document.createElement('div');
@@ -1454,9 +1544,19 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
     label.innerHTML = `<svg class="result-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>結果内絞り込み</span>`;
     filterBox.appendChild(label);
 
+    let rangeBtnGroup = null;
     let yearSelect = null;
     let monthSelect = null;
     let resetBtn = null;
+
+    const setActiveRange = (newRange) => {
+        activeRange = newRange;
+        if (rangeBtnGroup) {
+            rangeBtnGroup.querySelectorAll('.result-range-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.range === activeRange);
+            });
+        }
+    };
 
     const applyFilter = () => {
         const selectedYear = yearSelect ? yearSelect.value : '';
@@ -1469,32 +1569,89 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
             monthSelect.disabled = !selectedYear;
             if (!selectedYear) monthSelect.value = '';
         }
-        const hasAnyFilter = !!(selectedYear || keywords.length > 0);
+        const hasAnyFilter = !!(selectedYear || keywords.length > 0 || (isMaker && activeRange === 'current'));
         if (resetBtn) {
             resetBtn.style.display = hasAnyFilter ? 'inline-flex' : 'none';
         }
 
-        const rows = tableContainer.querySelectorAll('.result-table tbody tr');
+        const rows = tableContainer.querySelectorAll('.result-table tbody tr.latest-main-row');
         let visible = 0;
+        const visibleItems = [];
         rows.forEach(tr => {
-            const yearOk = !isMaker || rowMatchesYearMonth(tr.dataset.startDate, tr.dataset.endDate, selectedYear, selectedMonth);
+            const idx = parseInt(tr.dataset.rowIndex, 10);
+            const item = items[idx];
+            const rangeOk = !isMaker || activeRange === 'all' || Boolean(item?._is_current);
+            const yearOk = !isMaker || rowMatchesYearMonth(item?.start_date, item?.end_date, selectedYear, selectedMonth);
             let kwOk = true;
             if (keywords.length > 0) {
-                const text = normalizeFilterText(tr.textContent);
+                const text = tr.dataset.searchText || normalizeFilterText(tr.textContent);
                 kwOk = keywords.every(kw => text.includes(kw));
             }
-            const ok = yearOk && kwOk;
+            const ok = rangeOk && yearOk && kwOk;
             tr.style.display = ok ? '' : 'none';
-            if (ok) visible++;
+            tr.classList.toggle('is-zebra', ok && (visible % 2 === 1));
+            if (!ok && typeof tr._setDetailOpen === 'function') {
+                tr._setDetailOpen(false);
+            }
+            if (ok) {
+                visible++;
+                if (item) visibleItems.push(item);
+            }
         });
+
+        expandAllBtn.style.display = visible > 0 ? 'inline-flex' : 'none';
 
         countSpan.textContent = hasAnyFilter
             ? `${visible} / ${totalCount} 件を表示中`
             : `全 ${totalCount} 件`;
+
+        setPdfExportState({
+            mode: 'compact',
+            items: visibleItems,
+            headerData,
+            productKey,
+            maker: maker || ''
+        });
+
+        const exportPdfButton = document.getElementById('export-pdf-button');
+        if (exportPdfButton) {
+            exportPdfButton.disabled = visibleItems.length === 0;
+        }
+
+        displayNotes(visibleItems, productKey);
     };
 
-    // メーカーオプション時は「年 / 月」フィルタを配置（該当車種の販売期間に合わせて年を自動生成）
+    // メーカーオプション時は「現行のみ / すべての年式」＋「年 / 月」フィルタを配置
     if (isMaker) {
+        rangeBtnGroup = document.createElement('div');
+        rangeBtnGroup.className = 'result-range-btn-group is-two';
+        rangeBtnGroup.setAttribute('role', 'group');
+        rangeBtnGroup.setAttribute('aria-label', '表示範囲の切替');
+        [
+            { key: 'current', text: '現行のみ' },
+            { key: 'all', text: 'すべての年式' }
+        ].forEach(r => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `result-range-btn ${r.key === activeRange ? 'active' : ''}`;
+            btn.dataset.range = r.key;
+            btn.textContent = r.text;
+            btn.addEventListener('click', () => {
+                if (activeRange === r.key) return;
+                setActiveRange(r.key);
+                if (r.key === 'current' && yearSelect) {
+                    yearSelect.value = '';
+                    if (monthSelect) {
+                        monthSelect.value = '';
+                        monthSelect.disabled = true;
+                    }
+                }
+                applyFilter();
+            });
+            rangeBtnGroup.appendChild(btn);
+        });
+        filterBox.appendChild(rangeBtnGroup);
+
         const currentYear = new Date().getFullYear();
         let minYear = null;
         let maxYear = null;
@@ -1546,7 +1703,12 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
             monthSelect.appendChild(opt);
         }
 
-        yearSelect.addEventListener('change', applyFilter);
+        yearSelect.addEventListener('change', () => {
+            if (yearSelect.value && activeRange !== 'all') {
+                setActiveRange('all');
+            }
+            applyFilter();
+        });
         monthSelect.addEventListener('change', applyFilter);
 
         yearGroup.appendChild(yearSelect);
@@ -1563,7 +1725,7 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
     input.id = 'standard-table-filter-input';
     input.className = 'latest-filter-input';
     input.placeholder = isMaker
-        ? '型式・仕様・品番で絞り込み（例: ZVW60, FFT-229）'
+        ? '車名・仕様・品番で絞り込み（例: bZ4X, FFT-229）'
         : 'モニター型番・品番で絞り込み（例: DSZT, NSCP, MS-152）';
     input.autocomplete = 'off';
 
@@ -1585,26 +1747,26 @@ function renderStandardQuickFilterBar({ maker, model, year, option, directInput,
     inputWrap.appendChild(clearBtn);
     filterBox.appendChild(inputWrap);
 
-    if (isMaker) {
-        resetBtn = document.createElement('button');
-        resetBtn.type = 'button';
-        resetBtn.className = 'result-filter-reset-btn';
-        resetBtn.textContent = '絞り込み解除';
-        resetBtn.style.display = 'none';
-        resetBtn.addEventListener('click', () => {
-            if (yearSelect) yearSelect.value = '';
-            if (monthSelect) {
-                monthSelect.value = '';
-                monthSelect.disabled = true;
-            }
-            input.value = '';
-            applyFilter();
-        });
-        filterBox.appendChild(resetBtn);
-    }
+    resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'result-filter-reset-btn';
+    resetBtn.textContent = '絞り込み解除';
+    resetBtn.style.display = 'none';
+    resetBtn.addEventListener('click', () => {
+        setActiveRange('all');
+        if (yearSelect) yearSelect.value = '';
+        if (monthSelect) {
+            monthSelect.value = '';
+            monthSelect.disabled = true;
+        }
+        input.value = '';
+        applyFilter();
+    });
+    filterBox.appendChild(resetBtn);
 
     bar.appendChild(filterBox);
     resultEl.insertBefore(bar, tableContainer);
+    applyFilter();
 }
 
 export async function handleSearchResults(params, headerData, pdfPath) {
@@ -1630,35 +1792,44 @@ export async function handleSearchResults(params, headerData, pdfPath) {
 
     try {
         await loadProductUrlMap();
-        const partsData = await getCompatibilityData(MATCH_API_URL, params);
-        allSearchResultsCache = partsData || [];
+        const apiParams = { ...params };
+        const productName = apiParams.productName || '';
+        delete apiParams.productName;
 
-        if (partsData && Array.isArray(partsData) && partsData.length > 0) {
+        const [rawPartsData, noteMap] = await Promise.all([
+            getCompatibilityData(MATCH_API_URL, apiParams),
+            initializeAndGetMapNotes()
+        ]);
+        const partsData = Array.isArray(rawPartsData) ? rawPartsData.map(item => ({
+            ...item,
+            _is_current: params.option === 'maker'
+                ? (!item.end_date || String(item.end_date).trim() === '')
+                : false,
+            _dealer_year: params.option === 'dealer' ? extractDealerYearNum(item.year) : undefined
+        })) : [];
+        allSearchResultsCache = partsData;
+
+        if (partsData.length > 0) {
             if (messageContainer) messageContainer.style.display = 'none';
-            setPdfExportState({
-                mode: 'standard',
-                items: partsData,
-                headerData,
-                productKey: params.product,
-                maker: params.maker || ''
-            });
-            generateTable(partsData, headerData, params.product);
-            displayNotes(partsData, params.product);
 
-            if (
-                (params.option === 'maker' && (params.model || partsData.length > 1)) ||
-                (params.option === 'dealer' && partsData.length > 1)
-            ) {
-                renderStandardQuickFilterBar({
-                    maker: params.maker,
-                    model: params.model,
-                    year: params.year,
-                    option: params.option,
-                    directInput: params.directInput,
-                    totalCount: partsData.length,
-                    items: partsData
-                });
-            }
+            const uniqueMakers = [...new Set(partsData.map(it => it.maker).filter(Boolean))];
+            const effectiveMaker = params.maker || (uniqueMakers.length === 1 ? uniqueMakers[0] : '');
+            const noteSet = noteMap[params.product] || {};
+
+            generateCompactLatestTable(partsData, headerData, params.product, effectiveMaker, params.option, noteSet);
+
+            renderStandardQuickFilterBar({
+                productKey: params.product,
+                productName,
+                maker: effectiveMaker,
+                model: params.model,
+                year: params.year,
+                option: params.option,
+                directInput: params.directInput,
+                headerData,
+                totalCount: partsData.length,
+                items: partsData
+            });
 
             if (tableContainer) {
                 tableContainer.style.display = 'block';

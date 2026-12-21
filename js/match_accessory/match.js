@@ -1,12 +1,12 @@
 // match.js
 import { renderForm } from './form_ui.js?v=20261221_32';
-import { setupEventListeners } from './event_handler.js?v=20261221_32';
+import { setupEventListeners } from './event_handler.js?v=20261221_33';
 import {
     exportTableToPdf,
     captureResultCanvas,
     buildPdfPreviewUrlFromCanvas,
     savePdfFromCanvas
-} from './result_table_exporter.js?v=20261221_31';
+} from './result_table_exporter.js?v=20261221_33';
 
 import { getCompatibilityData } from './match_api_client.js';
 import { loadProductUrlMap } from './product_url_loader.js';

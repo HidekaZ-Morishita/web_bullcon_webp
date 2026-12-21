@@ -1,4 +1,4 @@
-import { buildLegacyPdfTableElement } from './result_renderer.js?v=20261221_29';
+import { buildLegacyPdfTableElement } from './result_renderer.js?v=20261221_33';
 
 // ライブラリの動的取得関数（Rocket Loader等による遅延読み込みに対応）
 function _getHtml2Canvas() {

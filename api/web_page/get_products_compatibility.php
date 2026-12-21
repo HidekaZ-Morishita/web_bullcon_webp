@@ -39,14 +39,17 @@ $params = [
 ];
 
 // キャッシュキーを生成（パラメータのハッシュを使用）
-$cacheKey = 'compatibility_' . md5(json_encode($params));
+$isLocalDev = (php_sapi_name() === 'cli-server' || in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true));
+$cacheKey = 'compatibility_v2_' . md5(json_encode($params));
 $cacheTTL = CacheManager::getTTL('compatibility');
 
 // キャッシュから取得を試みる
-$cachedData = CacheManager::get($cacheKey, $cacheTTL);
-if ($cachedData !== false) {
-    echo $cachedData;
-    exit;
+if (!$isLocalDev) {
+    $cachedData = CacheManager::get($cacheKey, $cacheTTL);
+    if ($cachedData !== false) {
+        echo $cachedData;
+        exit;
+    }
 }
 
 try {
@@ -68,7 +71,9 @@ try {
     $jsonOutput = json_encode($filteredData);
     
     // キャッシュに保存
-    CacheManager::set($cacheKey, $jsonOutput, $cacheTTL);
+    if (!$isLocalDev) {
+        CacheManager::set($cacheKey, $jsonOutput, $cacheTTL);
+    }
     
     // フィルタリングされたデータをJSON形式で返す
     echo $jsonOutput;

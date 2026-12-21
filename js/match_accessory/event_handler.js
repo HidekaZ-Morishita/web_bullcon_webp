@@ -1,6 +1,6 @@
 import { renderForm, checkFieldsFilled } from './form_ui.js?v=20261221_32';
 import { PRODUCTS_DATA } from './data_mapper.js?v=20261207';
-import { handleSearchResults, handleReverseSearchResults, handleLatestSearchResults, clearLatestQuickFilter } from './result_renderer.js?v=20261221_29';
+import { handleSearchResults, handleReverseSearchResults, handleLatestSearchResults, clearLatestQuickFilter } from './result_renderer.js?v=20261221_33';
 import { initializeAndGetCarModel, initializeAndGetMonitorNumber } from './match.js';
 
 const FIXED_MAKER_ONLY_PRODUCTS = [
@@ -68,6 +68,7 @@ async function executeSearch(state, productInfo) {
         await handleSearchResults(
             {
                 product: productInfo.productKey,
+                productName: productInfo.name,
                 option: effectiveOption,
                 directInput: state.selectedDirectInputText.trim()
             },
