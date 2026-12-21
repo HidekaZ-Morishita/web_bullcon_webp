@@ -1,6 +1,6 @@
 // match.js
-import { renderForm } from './form_ui.js?v=20261221_28';
-import { setupEventListeners } from './event_handler.js?v=20261221_29';
+import { renderForm } from './form_ui.js?v=20261221_32';
+import { setupEventListeners } from './event_handler.js?v=20261221_32';
 import {
     exportTableToPdf,
     captureResultCanvas,

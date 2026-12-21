@@ -301,7 +301,7 @@ function generateSpecificProductForm(fragment, productInfo, state, carModel, mon
         labelText: '検索方法',
         fieldName: 'input-type',
         options: [
-            { value: 'select', label: 'メーカー・車種から選ぶ' },
+            { value: 'select', label: currentOptionType === 'dealer' ? 'メーカー・モデル年から選ぶ' : 'メーカー・車種から選ぶ' },
             { value: 'text', label: `${directInputLabelText}を直接入力` }
         ],
         selectedValue: currentInputType
@@ -363,7 +363,7 @@ function generateSpecificProductForm(fragment, productInfo, state, carModel, mon
                 });
 
             const yearSelect = yearGroup.querySelector('#year-select');
-            populateOptions(yearSelect, processedYears, 'すべてのモデル年（最新モデル一覧）');
+            populateOptions(yearSelect, processedYears, '指定なし（最新モデル年を表示）');
             if (selectedYear) {
                 yearSelect.value = selectedYear;
             }
