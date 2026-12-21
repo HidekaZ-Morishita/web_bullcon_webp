@@ -8,6 +8,104 @@ const MAKER_HONDA = 'ホンダ';
 let allSearchResultsCache = [];
 let currentHeaderData = [];
 
+const pdfExportState = window.__bullconPdfExportState || (window.__bullconPdfExportState = {
+    mode: null,       // 'compact' | 'standard' | 'reverse'
+    items: [],
+    headerData: [],
+    productKey: '',
+    maker: ''
+});
+
+function setPdfExportState(next) {
+    pdfExportState.mode = next.mode || null;
+    pdfExportState.items = Array.isArray(next.items) ? next.items : [];
+    pdfExportState.headerData = Array.isArray(next.headerData) ? next.headerData : [];
+    pdfExportState.productKey = next.productKey || '';
+    pdfExportState.maker = next.maker || '';
+}
+
+/**
+ * PDF出力・プレビュー用に、表示中（絞り込み後）のレコードを
+ * 従来のフル表示デザイン（価格・ナビ操作・自車位置・DVD視聴・備考をセル内展開）で構築する
+ * @returns {HTMLTableElement|null}
+ */
+export function buildLegacyPdfTableElement() {
+    if (pdfExportState.mode !== 'compact' || !pdfExportState.headerData.length || !pdfExportState.items.length) {
+        return null;
+    }
+
+    const { items, headerData, productKey, maker } = pdfExportState;
+    const savedData = getSavedItemsMap();
+
+    const table = document.createElement('table');
+    table.className = 'result-table pdf-legacy-export-table';
+
+    const thead = document.createElement('thead');
+    thead.style.position = 'static';
+
+    const mainHeaderRow = document.createElement('tr');
+    const emptyTh = document.createElement('th');
+    emptyTh.textContent = '';
+    mainHeaderRow.appendChild(emptyTh);
+
+    headerData.forEach(header => {
+        const th = document.createElement('th');
+        th.textContent = header.label;
+        th.setAttribute('colspan', header.subHeaders.length);
+        mainHeaderRow.appendChild(th);
+    });
+    thead.appendChild(mainHeaderRow);
+
+    const subHeaderRow = document.createElement('tr');
+    const checkboxTh = document.createElement('th');
+    checkboxTh.textContent = '保存';
+    checkboxTh.width = '10px';
+    subHeaderRow.appendChild(checkboxTh);
+
+    headerData.forEach(header => {
+        header.subHeaders.forEach(subHeader => {
+            const th = document.createElement('th');
+            th.textContent = resolveSubHeaderLabel(subHeader, maker);
+            th.width = '80px';
+            subHeaderRow.appendChild(th);
+        });
+    });
+    thead.appendChild(subHeaderRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const allColumns = headerData.flatMap(header => header.subHeaders);
+
+    items.forEach(item => {
+        const row = document.createElement('tr');
+
+        const checkTd = document.createElement('td');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'save-checkbox';
+        const rowId = getRowUniqueId(item);
+        checkbox.checked = !!(savedData[productKey] && savedData[productKey].items[rowId]);
+        checkTd.appendChild(checkbox);
+        row.appendChild(checkTd);
+
+        allColumns.forEach(col => {
+            const td = document.createElement('td');
+            if (col.priceKeys) {
+                td.innerHTML = createPriceCellHtml(item, col);
+            } else if (col.key === 'notes') {
+                td.innerHTML = createNotesCellHtml(item);
+            } else {
+                td.innerHTML = formatCellText(item[col.key] || '');
+            }
+            row.appendChild(td);
+        });
+        tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+
+    return table;
+}
+
 export function getSavedItemsMap() {
     const saved = localStorage.getItem('compatibility_saved_data_map');
     try {
@@ -81,6 +179,7 @@ function scrollToResultArea() {
 export function clearLatestQuickFilter() {
     const existing = document.getElementById('latest-quick-filter-bar');
     if (existing) existing.remove();
+    setPdfExportState({ mode: null, items: [], headerData: [], productKey: '', maker: '' });
 }
 
 function normalizeFilterText(str) {
@@ -918,6 +1017,19 @@ function renderLatestQuickFilterBar({
 
         tipSpan.textContent = `※ ${getLatestResultRangeHint(activeRange, option)} ／ 行クリックで価格・機能・備考の詳細を展開`;
 
+        setPdfExportState({
+            mode: 'compact',
+            items: visibleItems,
+            headerData,
+            productKey,
+            maker
+        });
+
+        const exportPdfButton = document.getElementById('export-pdf-button');
+        if (exportPdfButton) {
+            exportPdfButton.disabled = visibleItems.length === 0;
+        }
+
         displayNotes(visibleItems, productKey);
     };
 
@@ -1523,6 +1635,13 @@ export async function handleSearchResults(params, headerData, pdfPath) {
 
         if (partsData && Array.isArray(partsData) && partsData.length > 0) {
             if (messageContainer) messageContainer.style.display = 'none';
+            setPdfExportState({
+                mode: 'standard',
+                items: partsData,
+                headerData,
+                productKey: params.product,
+                maker: params.maker || ''
+            });
             generateTable(partsData, headerData, params.product);
             displayNotes(partsData, params.product);
 
@@ -1692,8 +1811,9 @@ export function renderPartNumberWithLinks(rawValue) {
 }
 
 export function createPriceCellHtml(item, column) {
-    if (item[column.key] === '-' || item[column.key] === '←') {
-        return item[column.key];
+    const trimmedVal = String(item[column.key] || '').trim();
+    if (!trimmedVal || trimmedVal === '-' || trimmedVal === '←') {
+        return trimmedVal || '-';
     }
     const value = item[column.key] || '';
     const valueHtml = renderPartNumberWithLinks(value);

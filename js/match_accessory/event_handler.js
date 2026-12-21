@@ -1,6 +1,6 @@
 import { renderForm, checkFieldsFilled } from './form_ui.js?v=20261221_28';
 import { PRODUCTS_DATA } from './data_mapper.js?v=20261207';
-import { handleSearchResults, handleReverseSearchResults, handleLatestSearchResults, clearLatestQuickFilter } from './result_renderer.js?v=20261221_26';
+import { handleSearchResults, handleReverseSearchResults, handleLatestSearchResults, clearLatestQuickFilter } from './result_renderer.js?v=20261221_29';
 import { initializeAndGetCarModel, initializeAndGetMonitorNumber } from './match.js';
 
 const FIXED_MAKER_ONLY_PRODUCTS = [

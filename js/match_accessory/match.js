@@ -1,7 +1,7 @@
 // match.js
 import { renderForm } from './form_ui.js?v=20261221_28';
-import { setupEventListeners } from './event_handler.js?v=20261221_28';
-import { exportTableToPdf, generatePdfPreviewUrl } from './result_table_exporter.js?v=20260729_v2';
+import { setupEventListeners } from './event_handler.js?v=20261221_29';
+import { exportTableToPdf, generatePdfPreviewUrl } from './result_table_exporter.js?v=20261221_29';
 
 import { getCompatibilityData } from './match_api_client.js';
 import { loadProductUrlMap } from './product_url_loader.js';
