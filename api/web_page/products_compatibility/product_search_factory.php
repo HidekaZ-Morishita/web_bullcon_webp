@@ -18,8 +18,9 @@ class ProductSearchFactory
         } elseif ($option === 'dealer') {
             return new ProductCodeFuncSearch(
                 $product,
-                $params['maker'], 
-                $params['productCode']
+                $params['maker'],
+                $params['productCode'],
+                $params['year'] ?? null
             );
         }
         throw new Exception('無効な製品名またはオプションタイプです。');
