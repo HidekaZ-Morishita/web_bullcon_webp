@@ -22,8 +22,14 @@ const CAPTURE_DELAY_MS = 100;
 const PDF_COMPRESSION_STYLE = `
     /* ラッパー全体にパディングを適用し、PDF端からの余白を確保 */
     #pdf-capture-wrapper {
-        padding: 10px !important;
+        box-sizing: border-box !important;
+        padding: 14px !important;
         background-color: #ffffff !important;
+    }
+    #pdf-capture-wrapper *,
+    #pdf-capture-wrapper *::before,
+    #pdf-capture-wrapper *::after {
+        box-sizing: border-box !important;
     }
     /* スクロールコンテナの高さ制限・スクロールバーを解除して全行を出力 */
     #pdf-capture-wrapper #results-table-container {
@@ -38,21 +44,37 @@ const PDF_COMPRESSION_STYLE = `
     /* テーブル全体の文字サイズを緩和 */
     #pdf-capture-wrapper, #pdf-capture-wrapper table, #pdf-capture-wrapper p, #pdf-capture-wrapper li {
         font-size: 10pt !important;
-        line-height: 1.3 !important;
+        line-height: 1.4 !important;
     }
-    /* セル（th, td）のパディングを適度に削減 */
+    /* セル（th, td）のパディングをバランスよく設定 */
     #pdf-capture-wrapper th, #pdf-capture-wrapper td {
-        padding: 4px 6px !important;
+        padding: 6px 7px !important;
     }
     /* テーブルのボーダー間隔を詰める */
     #pdf-capture-wrapper table {
         border-collapse: collapse !important;
     }
-    /* 注意事項のリストの余白を詰める */
-    #pdf-capture-wrapper ul, #pdf-capture-wrapper ol {
-        padding-left: 15px !important;
-        margin-top: 5px !important;
-        margin-bottom: 5px !important;
+    /* 注意事項リストのグリッド・負インデントによる文字欠けを防止 */
+    #pdf-capture-wrapper #notes-list-container ul,
+    #pdf-capture-wrapper #notes-list-container ol {
+        padding-left: 0 !important;
+        margin-top: 6px !important;
+        margin-bottom: 6px !important;
+    }
+    #pdf-capture-wrapper #notes-list-container li {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
+        padding: 3px 0 !important;
+        text-indent: 0 !important;
+        overflow: visible !important;
+    }
+    #pdf-capture-wrapper #notes-list-container .note-number {
+        flex: 0 0 54px !important;
+        white-space: nowrap !important;
+    }
+    #pdf-capture-wrapper #notes-list-container .note-text {
+        flex: 1 !important;
     }
 `;
 
@@ -148,27 +170,51 @@ async function _captureTableToCanvas(tableContainerId) {
     // レイアウト計算完了のための遅延
     await new Promise(resolve => setTimeout(resolve, CAPTURE_DELAY_MS));
 
-    const captureWidth = tempWrapper.offsetWidth;
-    const captureHeight = tempWrapper.scrollHeight;
+    const captureWidth = Math.ceil(Math.max(tempWrapper.scrollWidth, tempWrapper.offsetWidth)) + 2;
+    const captureHeight = Math.ceil(Math.max(tempWrapper.scrollHeight, tempWrapper.offsetHeight)) + 2;
     tempWrapper.style.width = `${captureWidth}px`;
+
+    // html2canvas がベースライン計測に使う 1x1 GIF へ style.css の `img { height: 10px; }` が当たると
+    // 全テキストが上方向へズレるため、キャプチャ中だけ data:image/gif の高さをリセットする
+    const baselineFixCss = 'img[src^="data:image/gif"] { height: auto !important; width: auto !important; display: inline !important; vertical-align: baseline !important; }';
+    const baselineFixStyle = document.createElement('style');
+    baselineFixStyle.textContent = baselineFixCss;
+    document.head.appendChild(baselineFixStyle);
 
     // 大量レコード時にブラウザのCanvas最大サイズ上限を超えないようスケールを自動調整
     const MAX_CANVAS_DIM = 14000;
     const maxDim = Math.max(captureWidth, captureHeight, 1);
     const renderScale = Math.min(2, MAX_CANVAS_DIM / maxDim);
 
-    const canvas = await html2canvasLib(tempWrapper, {
-        scale: renderScale,
-        useCORS: true,
-        allowTaint: true,
-        letterRendering: true,
-        width: captureWidth,
-        height: captureHeight,
-    });
+    let canvas;
+    try {
+        canvas = await html2canvasLib(tempWrapper, {
+            scale: renderScale,
+            useCORS: true,
+            allowTaint: true,
+            scrollX: 0,
+            scrollY: 0,
+            width: captureWidth,
+            height: captureHeight,
+            onclone: (clonedDoc) => {
+                const clonedFix = clonedDoc.createElement('style');
+                clonedFix.textContent = baselineFixCss;
+                clonedDoc.head.appendChild(clonedFix);
+            }
+        });
+    } catch (err) {
+        if (baselineFixStyle.parentNode) baselineFixStyle.parentNode.removeChild(baselineFixStyle);
+        document.body.style.overflowX = originalBodyOverflowX;
+        if (tempWrapper.parentNode) tempWrapper.parentNode.removeChild(tempWrapper);
+        throw err;
+    }
 
     // クリーンアップ関数（呼び出し元が責任を持って実行する）
     const cleanup = () => {
         document.body.style.overflowX = originalBodyOverflowX;
+        if (baselineFixStyle.parentNode) {
+            baselineFixStyle.parentNode.removeChild(baselineFixStyle);
+        }
         if (tempWrapper.parentNode) {
             tempWrapper.parentNode.removeChild(tempWrapper);
         }
@@ -191,23 +237,37 @@ function _buildPdfFromCanvas(canvas, { orientation = 'landscape', format = 'a4' 
     }
     const pdf = new jsPdfLib({ orientation, unit: 'mm', format });
 
-
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+    const margin = 6; // 各ページの四辺余白 (mm)
+    const contentWidth = pdfWidth - margin * 2;
+    const contentHeight = pdfHeight - margin * 2;
 
-    const ratio = canvas.height / canvas.width;
-    const imgWidth = pdfWidth;
-    const imgHeight = imgWidth * ratio;
+    const pxPerMm = canvas.width / contentWidth;
+    const pageSliceHeightPx = Math.max(1, Math.floor(contentHeight * pxPerMm));
 
-    let heightLeft = imgHeight;
-    let position = 0;
+    let offsetY = 0;
+    let pageIndex = 0;
 
-    while (heightLeft > 0) {
-        if (position !== 0) pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, -position, imgWidth, imgHeight);
-        heightLeft -= pdfHeight;
-        position += pdfHeight;
+    while (offsetY < canvas.height) {
+        if (pageIndex > 0) pdf.addPage();
+
+        const sliceHeightPx = Math.min(pageSliceHeightPx, canvas.height - offsetY);
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = sliceHeightPx;
+
+        const ctx = pageCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+        ctx.drawImage(canvas, 0, offsetY, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx);
+
+        const sliceHeightMm = sliceHeightPx / pxPerMm;
+        const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.98);
+        pdf.addImage(pageImgData, 'JPEG', margin, margin, contentWidth, sliceHeightMm);
+
+        offsetY += sliceHeightPx;
+        pageIndex++;
     }
 
     return pdf;
@@ -216,6 +276,44 @@ function _buildPdfFromCanvas(canvas, { orientation = 'landscape', format = 'a4' 
 // ------------------------------------
 // 公開API
 // ------------------------------------
+
+/**
+ * 適合結果テーブルをCanvasにキャプチャして返す（向き・用紙サイズ変更時の高速再生成用）
+ * @param {string} tableContainerId
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+export async function captureResultCanvas(tableContainerId) {
+    const { canvas, cleanup } = await _captureTableToCanvas(tableContainerId);
+    cleanup();
+    return canvas;
+}
+
+/**
+ * キャプチャ済みCanvasからPDFプレビュー用 Blob URL を生成する
+ * @param {HTMLCanvasElement} canvas
+ * @param {{ orientation?: string, format?: string }} [options]
+ * @returns {string}
+ */
+export function buildPdfPreviewUrlFromCanvas(canvas, options = {}) {
+    const { orientation = 'landscape', format = 'a4' } = options;
+    const pdf = _buildPdfFromCanvas(canvas, { orientation, format });
+    return pdf.output('bloburl');
+}
+
+/**
+ * キャプチャ済みCanvasからPDFを保存する
+ * @param {HTMLCanvasElement} canvas
+ * @param {{ orientation?: string, format?: string, filename?: string }} [options]
+ */
+export function savePdfFromCanvas(canvas, options = {}) {
+    const {
+        orientation = 'landscape',
+        format = 'a4',
+        filename = 'compatibility_result',
+    } = options;
+    const pdf = _buildPdfFromCanvas(canvas, { orientation, format });
+    pdf.save(`${filename}.pdf`);
+}
 
 /**
  * 適合結果テーブルと注意事項を統合してPDFとして保存する
