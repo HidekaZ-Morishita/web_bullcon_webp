@@ -164,7 +164,7 @@ class Database {
             // ローカル開発PC用フォールバック: localhost / 127.0.0.1 / CLI 実行時かつ
             // db-manager の test.sqlite が存在する場合のみ SQLite へ接続（本番環境では発動しない）
             $serverName = $_SERVER['SERVER_NAME'] ?? '';
-            $isLocalEnv = (php_sapi_name() === 'cli' || in_array($serverName, ['localhost', '127.0.0.1'], true));
+            $isLocalEnv = (in_array(php_sapi_name(), ['cli', 'cli-server'], true) || in_array($serverName, ['localhost', '127.0.0.1'], true));
             if ($isLocalEnv) {
                 $sqlitePath = self::findLocalSqliteDb();
                 if ($sqlitePath !== null) {

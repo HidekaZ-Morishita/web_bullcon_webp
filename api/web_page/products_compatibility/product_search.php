@@ -97,6 +97,7 @@ class ProductCodeFuncSearch implements ProductSearchInterface
     private $dbTableName;
     private $maker;
     private $productCode;
+    private $year;
 
     private $productToTableMap = [
         'televing' => 'televing_dealer',
@@ -106,7 +107,7 @@ class ProductCodeFuncSearch implements ProductSearchInterface
         'magicone_vtr_hdmi' => 'magicone_vtr_hdmi_dealer'
     ];
 
-    public function __construct($product, $maker, $productCode)
+    public function __construct($product, $maker, $productCode, $year = null)
     {
         if (!isset($this->productToTableMap[$product]) || $this->productToTableMap[$product] === '') {
             throw new \InvalidArgumentException("無効な製品名またはテーブルが未定義です: " . $product);
@@ -114,25 +115,42 @@ class ProductCodeFuncSearch implements ProductSearchInterface
         $this->dbTableName = $this->productToTableMap[$product];
         $this->maker = $maker;
         $this->productCode = $productCode;
+        $this->year = $year;
     }
 
     public function getSql(): string
     {
+        $conditions = [];
         if ($this->maker) {
-            return "SELECT * FROM $this->dbTableName WHERE maker = ? AND monitor_number LIKE ? ORDER BY year DESC";
-        } else {
-            return "SELECT * FROM $this->dbTableName WHERE monitor_number LIKE ? ORDER BY year DESC";
+            $conditions[] = "maker = ?";
         }
+        if ($this->year && !$this->productCode) {
+            $conditions[] = "year LIKE ?";
+        } elseif ($this->productCode) {
+            $conditions[] = "monitor_number LIKE ?";
+            if ($this->year) {
+                $conditions[] = "year LIKE ?";
+            }
+        }
+        $where = count($conditions) > 0 ? ('WHERE ' . implode(' AND ', $conditions)) : '';
+        return "SELECT * FROM $this->dbTableName $where ORDER BY year DESC, monitor_number ASC";
     }
 
     public function getParams(): array
     {
+        $params = [];
         if ($this->maker) {
-            return [$this->maker, "{$this->productCode}%"];
-        } else {
-            return ["%{$this->productCode}%"];
+            $params[] = $this->maker;
         }
-        
+        if ($this->year && !$this->productCode) {
+            $params[] = "%{$this->year}%";
+        } elseif ($this->productCode) {
+            $params[] = $this->maker ? "{$this->productCode}%" : "%{$this->productCode}%";
+            if ($this->year) {
+                $params[] = "%{$this->year}%";
+            }
+        }
+        return $params;
     }
 
     public function postProcess(array $data): array

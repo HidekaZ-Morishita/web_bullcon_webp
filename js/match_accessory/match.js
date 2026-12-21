@@ -1,6 +1,6 @@
 // match.js
-import { renderForm } from './form_ui.js?v=20261216_05';
-import { setupEventListeners } from './event_handler.js?v=20261216_05';
+import { renderForm } from './form_ui.js?v=20261221_28';
+import { setupEventListeners } from './event_handler.js?v=20261221_28';
 import { exportTableToPdf, generatePdfPreviewUrl } from './result_table_exporter.js?v=20260729_v2';
 
 import { getCompatibilityData } from './match_api_client.js';
@@ -10,12 +10,16 @@ const CAR_MODEL_API = '../../api/web_page/get_car_model.php';
 const MONITOR_NUMBER_LIST_API = '../../api/web_page/get_monitor_list.php';
 const NOTE_LIST_API = '../../api/web_page/get_note_list.php';
 
-let carModelCache = null;
-let monitorNumberCache = null;
-let noteCash = null;
+const sharedCache = window.__bullconMatchCache || (window.__bullconMatchCache = {
+    carModel: null,
+    monitorNumber: null,
+    notes: null
+});
 
-// DOM読み込み後の初期処理
-document.addEventListener('DOMContentLoaded', async() => {
+// DOM読み込み後の初期処理（モジュールクエリ違いでの二重初期化を防止）
+if (!window.__bullconMatchInitRegistered) {
+    window.__bullconMatchInitRegistered = true;
+    document.addEventListener('DOMContentLoaded', async() => {
     // 必要なデータをAPIから取得し、キャッシュに保存（初回アクセス時のみ実行）
     await initializeAndGetCarModel();
     await initializeAndGetMonitorNumber();
@@ -24,14 +28,13 @@ document.addEventListener('DOMContentLoaded', async() => {
     // フォームを初期描画
     // この時点ではformStateが空なので、製品選択のみが表示されます
     renderForm('form-container', {
+        searchMode: 'car',
         selectedProduct: null,
-        selectedOptionType: null,
-        selectedInputType: null, 
+        selectedOptionType: 'maker',
+        selectedInputType: 'select',
         selectedMaker: null,
         selectedModel: null,
-        selectedYear: null,
-        selectedMonth: null,
-        selectedProductCode: null,
+        selectedYear: null
     });
 
     // フォームの変更やクリックイベントのリスナーを設定
@@ -147,24 +150,19 @@ document.addEventListener('DOMContentLoaded', async() => {
             pdfDialogSave.disabled = false;
         });
     }
-});
+    });
+}
 
 /**
  * 車種モデルデータをAPIから取得し、キャッシュする
  * @returns {Promise<object>} 車種モデルデータ
  */
 const initializeAndGetCarModel = async() => {
-    // キャッシュが存在する場合は、即座にキャッシュデータを返す
-    if (carModelCache) {
-        return carModelCache;
+    if (sharedCache.carModel) {
+        return sharedCache.carModel;
     }
-
-    // キャッシュが存在しない場合は、APIからデータを取得し、キャッシュする
     const carModel = await getCompatibilityData(CAR_MODEL_API , "");
-    
-    // 取得したデータをキャッシュに保存
-    carModelCache = carModel;
-    
+    sharedCache.carModel = carModel;
     return carModel;
 };
 
@@ -173,17 +171,11 @@ const initializeAndGetCarModel = async() => {
  * @returns {Promise<object>} モニター品番リスト
  */
 const initializeAndGetMonitorNumber = async() => {
-    // キャッシュが存在する場合は、即座にキャッシュデータを返す
-    if (monitorNumberCache) {
-        return monitorNumberCache;
+    if (sharedCache.monitorNumber) {
+        return sharedCache.monitorNumber;
     }
-
-    // キャッシュが存在しない場合は、APIからデータを取得し、キャッシュする
     const monitorNumberList = await getCompatibilityData(MONITOR_NUMBER_LIST_API , "");
-    
-    // 取得したデータをキャッシュに保存
-    monitorNumberCache = monitorNumberList;
-    
+    sharedCache.monitorNumber = monitorNumberList;
     return monitorNumberList;
 };
 
@@ -192,15 +184,11 @@ const initializeAndGetMonitorNumber = async() => {
  * @returns {Promise<object>} 注意事項リスト
  */
 const initializeAndGetMapNotes = async() => {
-    // キャッシュが存在する場合は、即座にキャッシュデータを返す
-    if (noteCash) {
-        return noteCash;
+    if (sharedCache.notes) {
+        return sharedCache.notes;
     }
-
-    // キャッシュが存在しない場合は、APIからデータを取得し、キャッシュする
     const noteList = await getCompatibilityData(NOTE_LIST_API , "");
 
-    // 製品名と注意事項マップの対応
     const notesMap = {
         'televing': noteList.notes_tving || [],
         'magicone_bk_un': noteList.notes_back_camera || [],
@@ -212,10 +200,7 @@ const initializeAndGetMapNotes = async() => {
         'steering_swt_ctrl': noteList.notes_steering_switch_controller || [],
         'dvd_cd_player': noteList.notes_dvd_player || []
     };
-    
-    // 取得したデータをキャッシュに保存
-    noteCash = notesMap;
-    
+    sharedCache.notes = notesMap;
     return notesMap;
 };
 

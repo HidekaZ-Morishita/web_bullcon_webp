@@ -30,7 +30,13 @@ if (!empty($request_origin)) {
 }
 
 // ホスト名が許可リストに含まれているかチェック
-if ($request_host !== '' && in_array($request_host, $allowed_domains, true)) {
+// （ローカルの PHP ビルトインサーバー cli-server 起動時のみ社内LANプライベートIPも許可）
+$is_local_lan_dev = (
+    php_sapi_name() === 'cli-server'
+    && filter_var($request_host, FILTER_VALIDATE_IP) !== false
+    && filter_var($request_host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
+);
+if ($request_host !== '' && (in_array($request_host, $allowed_domains, true) || $is_local_lan_dev)) {
     // 許可されているドメインの場合、動的にAccess-Control-Allow-Originを設定
     // リクエストのOriginをそのまま返すのがCORSの定石
     if (!empty($request_origin)) {
