@@ -1,109 +1,262 @@
 /*==================================
   会社概要ページ専用スタイル
 ==================================*/
-.campany-container {
-    max-width: 800px;
+.company-container {
+    max-width: 960px;
     margin: 0 auto;
+    box-sizing: border-box;
 }
 
-.company-flex {
-    display: flex;
-    gap: 50px;
-    align-items: flex-start;
-    justify-content: center;
+.about-section {
+    margin-bottom: 64px;
 }
 
-.company-details {
-    flex: 1;
+.about-section:last-child {
+    margin-bottom: 24px;
 }
 
-.info-list {
+/* セクション見出し（他ページと統一） */
+.about-section-title {
+    font-size: var(--font-size-h4);
+    font-weight: 700;
+    color: var(--color-body-text);
+    border-left: 4px solid var(--color-accent-3);
+    padding-left: 14px;
+    margin: 0 0 24px 0;
+    line-height: 1.4;
+}
+
+/* 会社概要テーブル（罫線ベースの上品な2カラム表） */
+.about-dl {
     margin: 0;
     padding: 0;
+    border-top: 2px solid var(--color-accent-3);
 }
 
-.info-list dt {
-    font-weight: 700;
-    background-color: var(--color-white-emphasis);
-    padding: 15px 20px;
-    border-bottom: 1px solid #ddd;
-    border-top: 1px solid #ddd;
-    margin-top: -1px;
+.about-dl-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    border-bottom: 1px solid #e2e5ea;
 }
 
-.info-list dd {
+.about-dl-row dt {
     margin: 0;
-    padding: 15px 20px;
-    border-bottom: 1px solid #ddd;
-    background-color: var(--color-background);
+    padding: 20px 16px 20px 8px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: #1f2937;
+    line-height: 1.75;
 }
 
-.company-images {
+.about-dl-row dd {
+    margin: 0;
+    padding: 20px 8px 20px 24px;
+    font-size: var(--font-size-body-text);
+    color: var(--color-body-text);
+    line-height: 1.85;
+}
+
+.about-dl-row dd.is-company-name {
+    font-weight: 700;
+    font-size: clamp(1rem, 0.4vw + 0.9rem, 1.12rem);
+}
+
+.about-tel-block {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+}
+
+.about-tel-link {
+    color: var(--color-body-text);
+    text-decoration: none;
+}
+
+.about-tel-link:hover {
+    color: var(--color-accent-3);
+    text-decoration: underline;
+}
+
+/* 地図リンク（控えめなテキストリンク） */
+.about-map-link {
+    display: inline-block;
+    margin-left: 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-accent-3);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-accent-3);
+    line-height: 1.3;
+    transition: opacity 0.2s ease;
+}
+
+.about-map-link::after {
+    content: ' ↗';
+    font-size: 0.85em;
+}
+
+.about-map-link:hover {
+    opacity: 0.7;
+}
+
+/* 主要取引先（2列整理） */
+.about-partner-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+}
+
+.about-partner-grid li.is-etc {
+    color: var(--color-body-text-2);
+}
+
+/* 主な事業所・施設 */
+.about-office-list {
+    border-top: 2px solid var(--color-accent-3);
+}
+
+.about-office-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    padding: 32px 8px;
+    border-bottom: 1px solid #e2e5ea;
+}
+
+.about-office-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.about-office-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 12px 0;
+}
+
+.about-office-address {
+    margin: 0 0 12px 0;
+    font-size: var(--font-size-body-text);
+    color: var(--color-body-text);
+    line-height: 1.8;
+}
+
+.about-office-contact {
+    margin: 0 0 14px 0;
+    font-size: 0.92rem;
+    color: var(--color-body-text-2);
+    line-height: 1.8;
+}
+
+.about-office-info .about-map-link {
+    margin-left: 0;
+}
+
+/* 施設写真（元解像度282pxに合わせ、余計な装飾なしでスッキリ配置） */
+.about-office-photos {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
     flex-shrink: 0;
-    width: 300px;
 }
 
-.company-image {
-    margin-bottom: 20px;
-    text-align: center;
+.about-photo {
+    margin: 0;
 }
 
-.company-image img {
-    max-width: 100%;
+.about-photo.is-portrait {
+    width: 176px;
+}
+
+.about-photo.is-landscape {
+    width: 264px;
+}
+
+.about-photo img {
+    display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e5ea;
+    border-radius: 3px;
 }
 
-.company-image .caption {
-    font-size: var(--font-size-caption);
+.about-photo figcaption {
+    margin-top: 6px;
+    font-size: 0.8rem;
     color: var(--color-body-text-2);
-    margin-top: 10px;
-}
-
-.office-info {
-    margin-top: 60px;
-}
-
-.office-title {
-    font-size: var(--font-size-h5);
-    font-weight: 500; 
-    color: var(--color-body-text); 
     text-align: center;
-    margin-bottom: 30px;
-    padding-bottom: 10px;
-    position: relative;
-    letter-spacing: 0.05em; 
 }
 
-/* シンプルな下線を追加 */
-.office-title::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 2px;
-    background-color: var(--color-accent-2); 
-}
-
-/* レスポンシブ対応 */
-@media (max-width: 600px) {
-     .company-flex {
+/* タブレット対応 */
+@media (max-width: 860px) {
+    .about-office-row {
         flex-direction: column;
-        align-items: center; /* 💡 子要素を水平方向に中央寄せ */
-        gap: 30px; /* 💡 縦方向の要素間隔を調整 */
+        gap: 20px;
     }
 
-    .company-images {
+    .about-office-photos {
         width: 100%;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+}
+
+/* モバイル対応 */
+@media (max-width: 640px) {
+    .about-section {
+        margin-bottom: 44px;
     }
 
-    /* 💡 追加: 会社概要のテキストブロックも中央寄せを保証 */
-    .company-details {
-        width: 100%; /* 親要素の幅に合わせて幅を設定 */
-        text-align: left; /* テキストの左寄せを維持する場合はこのまま */
+    .about-dl-row {
+        grid-template-columns: 1fr;
+    }
+
+    .about-dl-row dt {
+        padding: 14px 4px 2px;
+        font-size: 0.82rem;
+        color: var(--color-accent-3);
+        line-height: 1.4;
+    }
+
+    .about-dl-row dd {
+        padding: 2px 4px 14px;
+        line-height: 1.75;
+    }
+
+    .about-map-link {
+        display: inline-block;
+        margin-left: 0;
+        margin-top: 6px;
+    }
+
+    .about-dl-row dd .about-map-link {
+        display: table;
+    }
+
+    .about-partner-grid {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .about-office-row {
+        padding: 24px 4px;
+    }
+
+    .about-office-photos.is-multi {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        align-items: end;
+        gap: 12px;
+    }
+
+    .about-photo.is-portrait,
+    .about-photo.is-landscape {
+        width: 100%;
+        max-width: 282px;
     }
 }
