@@ -350,7 +350,7 @@
         "links": {
           "toyota": { "pdf": "../../pdf/products/CAR_ACCESSORY/sdlct.pdf" },
           "lexus": { "pdf": "-" },
-          "nissan": { "pdf": "../../pdf/products/CAR_ACCESSORY/shasoku_nissan.pdf" },
+          "nissan": { "pdf": "../../pdf/products/CAR_ACCESSORY/shasoku_dousa_nissan.pdf" },
           "honda": { "pdf": "../../pdf/products/CAR_ACCESSORY/shasoku_dousa_honda.pdf" },
           "mitsubishi": { "pdf": "../../pdf/products/CAR_ACCESSORY/shasoku_dousa_mitsubishi.pdf" },
           "subaru": { "pdf": "../../pdf/products/CAR_ACCESSORY/shasoku_dousa_subaru.pdf" },
@@ -397,6 +397,14 @@
           "isuzu": { "pdf": "-" },
           "hino": { "pdf": "-" }
         }
+      },
+      {
+        "category": "市販ナビ適合",
+        "category2": "-",
+        "links": {
+          "note": "市販ナビ（アルパイン・カロッツェリア・パナソニック・ケンウッド等）の適合表は製品詳細ページをご確認ください",
+          "link": "../../html/products/CAR_ACCESSORY/steering_sw/steering_sw.htm"
+        }
       }
     ]
   },
@@ -426,6 +434,29 @@
   {
     "type": "category",
     "categoryName": "LEDランプ"
+  },
+  {
+    "productName": "LEDフォグランプ グロリアス L1Bタイプ",
+    "productLink": "../../html/products/LED_BULB/glf-l1b/glf-l1b.htm",
+    "rows": [
+      {
+        "category": "車種別適合表",
+        "category2": "-",
+        "links": {
+          "toyota": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_toyota.pdf" },
+          "lexus": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_lexus.pdf" },
+          "nissan": { "pdf": "-" },
+          "honda": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_honda.pdf" },
+          "mitsubishi": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_mitsubishi.pdf" },
+          "subaru": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_subaru.pdf" },
+          "suzuki": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_suzuki.pdf" },
+          "daihatsu": { "pdf": "-" },
+          "mazda": { "pdf": "../../pdf/products/LED_BULB/glf-l1b_mazda.pdf" },
+          "isuzu": { "pdf": "-" },
+          "hino": { "pdf": "-" }
+        }
+      }
+    ]
   },
   {
     "productName": "LEDヘッドランプ",

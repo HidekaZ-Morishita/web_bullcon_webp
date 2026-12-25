@@ -147,6 +147,7 @@ function filterProductsForMaker(products, makerKey) {
     }
     const filtered = [];
     for (const product of products) {
+        if (product.hideWhenMakerFiltered) continue;
         const matchedRows = product.rows.filter(row => {
             if (row.links && row.links.note) return true;
             const linkData = row.links ? row.links[makerKey] : null;
@@ -651,7 +652,7 @@ function initializePdfView(data) {
 
 document.addEventListener('DOMContentLoaded', () => {
     Promise.all([
-        fetch('./match_pdf.json?v=20261225_03').then(response => {
+        fetch('./match_pdf.json?v=20261225_05').then(response => {
             if (!response.ok) {
                 throw new Error(`match_pdf.json の読み込みに失敗しました (${response.status})`);
             }
