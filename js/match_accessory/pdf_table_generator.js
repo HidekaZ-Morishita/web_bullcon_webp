@@ -14,11 +14,37 @@ const MANUFACTURERS = [
 
 const pdfListContainer = document.getElementById('pdf-list-container');
 const loadingMessage = document.getElementById('loading-message');
-const pdfDateCache = new Map();
+
+const pdfDatePromiseCache = new Map();
+const pdfDateValueCache = new Map();
+let bulkDatesLoaded = false;
+
+async function preloadAllPdfDates() {
+    if (bulkDatesLoaded) return;
+    try {
+        const res = await fetch('../../api/web_page/get_pdf_dates.php', { cache: 'no-cache' });
+        if (res.ok) {
+            const json = await res.json();
+            if (json && json.success && json.dates && typeof json.dates === 'object') {
+                Object.entries(json.dates).forEach(([url, dateStr]) => {
+                    pdfDateValueCache.set(url, String(dateStr || ''));
+                });
+                bulkDatesLoaded = true;
+            }
+        }
+    } catch (e) {
+        // API未対応環境では個別の HEAD 取得へフォールバック
+    }
+}
+
+let groupedCategories = new Map();
+let activeCategory = 'all';
+let activeMaker = 'all';
+let sectionObserver = null;
 
 function getPdfLastModified(url) {
-    if (pdfDateCache.has(url)) {
-        return pdfDateCache.get(url);
+    if (pdfDatePromiseCache.has(url)) {
+        return pdfDatePromiseCache.get(url);
     }
     const promise = fetch(url, { method: 'HEAD' })
         .then(response => {
@@ -29,124 +55,365 @@ function getPdfLastModified(url) {
                     const year = date.getFullYear();
                     const month = String(date.getMonth() + 1).padStart(2, '0');
                     const day = String(date.getDate()).padStart(2, '0');
-                    return `${year}.${month}.${day}`;
+                    const formatted = `${year}.${month}.${day}`;
+                    pdfDateValueCache.set(url, formatted);
+                    return formatted;
                 }
             }
+            pdfDateValueCache.set(url, '');
             return '';
         })
-        .catch(() => '');
-    pdfDateCache.set(url, promise);
+        .catch(() => {
+            pdfDateValueCache.set(url, '');
+            return '';
+        });
+    pdfDatePromiseCache.set(url, promise);
     return promise;
 }
 
-function loadDatesForDetails(detailsElement) {
-    if (detailsElement.dataset.datesLoaded === '1') return;
-    detailsElement.dataset.datesLoaded = '1';
+function hydrateDatesInSection(sectionEl) {
+    if (!sectionEl || sectionEl.dataset.datesHydrated === '1') return;
+    sectionEl.dataset.datesHydrated = '1';
 
-    const dateNodes = detailsElement.querySelectorAll('[data-pdf-date-url]');
-    dateNodes.forEach(node => {
+    const nodes = sectionEl.querySelectorAll('[data-pdf-date-url]');
+    nodes.forEach(node => {
         const url = node.getAttribute('data-pdf-date-url');
         if (!url) return;
-        getPdfLastModified(url).then(date => {
-            if (date) {
-                node.textContent = `${date} 更新`;
+
+        const applyDate = (dateStr) => {
+            const mode = node.dataset.dateMode || 'pc';
+            if (dateStr) {
+                if (mode === 'mobile' || mode === 'single') {
+                    node.textContent = `${dateStr} 更新`;
+                } else {
+                    node.textContent = dateStr;
+                }
                 node.classList.remove('is-empty');
+                const anchor = node.closest('a');
+                if (anchor && anchor.dataset.baseTitle) {
+                    anchor.title = `${anchor.dataset.baseTitle}（${dateStr} 更新）`;
+                }
             } else {
-                node.textContent = '';
-                node.classList.add('is-empty');
+                node.textContent = mode === 'single' ? 'PDFを開く' : '';
+                node.classList.toggle('is-empty', mode !== 'single');
             }
-        });
+        };
+
+        if (pdfDateValueCache.has(url)) {
+            applyDate(pdfDateValueCache.get(url));
+        } else {
+            getPdfLastModified(url).then(applyDate);
+        }
     });
 }
 
 function groupDataByCategory(data) {
-    const groupedData = new Map();
+    const grouped = new Map();
     let currentCategory = null;
     for (const item of data) {
         if (item.type === 'category') {
             currentCategory = item.categoryName;
-            if (!groupedData.has(currentCategory)) {
-                groupedData.set(currentCategory, []);
+            if (!grouped.has(currentCategory)) {
+                grouped.set(currentCategory, []);
             }
         } else if (currentCategory) {
-            groupedData.get(currentCategory).push(item);
+            grouped.get(currentCategory).push(item);
         }
     }
-    return groupedData;
+    return grouped;
 }
 
-function buildMobileMakerFilter(onSelectMaker) {
-    const wrap = document.createElement('div');
-    wrap.className = 'mobile-maker-filter';
+function getShortTabLabel(categoryName) {
+    return categoryName
+        .replace(' シリーズ', '')
+        .replace('シリーズ', '');
+}
 
-    const label = document.createElement('div');
-    label.className = 'mobile-maker-filter-label';
-    label.textContent = 'メーカーで絞り込む';
-    wrap.appendChild(label);
+function hasMeaningfulSubcat(products) {
+    return products.some(product =>
+        product.rows.some(r => {
+            const v = (r.category2 || '').trim();
+            return v !== '' && v !== '-';
+        })
+    );
+}
 
-    const list = document.createElement('div');
-    list.className = 'mobile-maker-chip-list';
+/**
+ * 選択中のメーカー条件で、表示対象となる製品・行だけを抽出
+ */
+function filterProductsForMaker(products, makerKey) {
+    if (makerKey === 'all') {
+        return products;
+    }
+    const filtered = [];
+    for (const product of products) {
+        const matchedRows = product.rows.filter(row => {
+            if (row.links && row.links.note) return true;
+            const linkData = row.links ? row.links[makerKey] : null;
+            return Boolean(linkData && linkData.pdf && linkData.pdf !== '-');
+        });
+        if (matchedRows.length > 0) {
+            filtered.push({ ...product, rows: matchedRows });
+        }
+    }
+    return filtered;
+}
 
-    const items = [{ key: 'all', label: 'すべて' }, ...MANUFACTURERS];
-    items.forEach((m, idx) => {
+function buildControls(categoryNames) {
+    const controls = document.createElement('div');
+    controls.className = 'pdf-controls';
+
+    // 1段目：カテゴリ切替タブ
+    const tabsRow = document.createElement('div');
+    tabsRow.className = 'pdf-category-tabs';
+    tabsRow.setAttribute('role', 'tablist');
+    tabsRow.setAttribute('aria-label', '製品カテゴリ切替');
+
+    const tabItems = [
+        { key: 'all', label: 'すべての製品' },
+        ...categoryNames.map(name => ({ key: name, label: getShortTabLabel(name) }))
+    ];
+
+    tabItems.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = idx === 0 ? 'mobile-maker-chip is-active' : 'mobile-maker-chip';
+        btn.className = `pdf-cat-tab ${activeCategory === item.key ? 'is-active' : ''}`;
+        btn.dataset.category = item.key;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(activeCategory === item.key));
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+            if (activeCategory === item.key) return;
+            activeCategory = item.key;
+            tabsRow.querySelectorAll('.pdf-cat-tab').forEach(b => {
+                const isAct = b.dataset.category === activeCategory;
+                b.classList.toggle('is-active', isAct);
+                b.setAttribute('aria-selected', String(isAct));
+            });
+            renderSections();
+        });
+        tabsRow.appendChild(btn);
+    });
+    controls.appendChild(tabsRow);
+
+    // 2段目：メーカー絞り込みバー（PC・モバイル共通）
+    const makerBar = document.createElement('div');
+    makerBar.className = 'pdf-maker-bar';
+
+    const makerLabel = document.createElement('span');
+    makerLabel.className = 'pdf-maker-label';
+    makerLabel.textContent = 'メーカー絞り込み：';
+    makerBar.appendChild(makerLabel);
+
+    const chipList = document.createElement('div');
+    chipList.className = 'pdf-maker-chip-list';
+
+    const makerItems = [{ key: 'all', label: '全メーカー' }, ...MANUFACTURERS];
+    makerItems.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pdf-maker-chip ${activeMaker === m.key ? 'is-active' : ''}`;
         btn.dataset.maker = m.key;
         btn.textContent = m.label;
         btn.addEventListener('click', () => {
-            list.querySelectorAll('.mobile-maker-chip').forEach(b => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
-            onSelectMaker(m.key);
-        });
-        list.appendChild(btn);
-    });
-
-    wrap.appendChild(list);
-    return wrap;
-}
-
-function applyMobileMakerFilter(selectedMaker) {
-    pdfListContainer.classList.toggle('is-maker-filtered', selectedMaker !== 'all');
-    const allDetails = pdfListContainer.querySelectorAll('.category-details');
-    allDetails.forEach(details => {
-        const cards = details.querySelectorAll('.mobile-pdf-card');
-        let visibleCardCount = 0;
-
-        cards.forEach(card => {
-            const rows = card.querySelectorAll('.mobile-pdf-row');
-            let visibleRowCount = 0;
-
-            rows.forEach(row => {
-                if (row.dataset.alwaysShow === '1') {
-                    row.classList.remove('is-filtered-out');
-                    visibleRowCount++;
-                    return;
-                }
-                const btns = row.querySelectorAll('.mobile-pdf-btn');
-                let visibleBtnCount = 0;
-                btns.forEach(btn => {
-                    const match = selectedMaker === 'all' || btn.dataset.maker === selectedMaker;
-                    btn.classList.toggle('is-filtered-out', !match);
-                    if (match) visibleBtnCount++;
-                });
-                row.classList.toggle('is-filtered-out', visibleBtnCount === 0);
-                if (visibleBtnCount > 0) visibleRowCount++;
+            if (activeMaker === m.key) return;
+            activeMaker = m.key;
+            chipList.querySelectorAll('.pdf-maker-chip').forEach(b => {
+                b.classList.toggle('is-active', b.dataset.maker === activeMaker);
             });
-
-            card.classList.toggle('is-filtered-out', visibleRowCount === 0);
-            if (visibleRowCount > 0) visibleCardCount++;
+            renderSections();
         });
-
-        details.classList.toggle('is-mobile-hidden', visibleCardCount === 0);
+        chipList.appendChild(btn);
     });
+    makerBar.appendChild(chipList);
+    controls.appendChild(makerBar);
+
+    // 絞り込み中ステータスバー（動的に更新）
+    const statusBar = document.createElement('div');
+    statusBar.id = 'pdf-filter-status';
+    statusBar.className = 'pdf-filter-status';
+    statusBar.style.display = 'none';
+    controls.appendChild(statusBar);
+
+    return controls;
 }
 
-function buildMobileCards(products) {
-    const cardsContainer = document.createElement('div');
-    cardsContainer.className = 'mobile-pdf-cards';
+function buildPcMatrixTable(products, makerKey) {
+    const isSingleMaker = makerKey !== 'all';
+    const targetMakers = isSingleMaker
+        ? MANUFACTURERS.filter(m => m.key === makerKey)
+        : MANUFACTURERS;
+    const showSubcat = hasMeaningfulSubcat(products);
 
-    for (const product of products) {
+    const tableWrapper = document.createElement('div');
+    tableWrapper.className = 'table-wrapper';
+
+    const table = document.createElement('table');
+    table.className = 'pdf-matrix-table';
+    if (!showSubcat) table.classList.add('no-subcat');
+    if (isSingleMaker) table.classList.add('is-single-maker');
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+
+    const thProd = document.createElement('th');
+    thProd.className = 'col-product';
+    thProd.textContent = '製品名';
+    headRow.appendChild(thProd);
+
+    const thCat = document.createElement('th');
+    thCat.className = 'col-category';
+    thCat.textContent = '区分';
+    headRow.appendChild(thCat);
+
+    if (showSubcat) {
+        const thSub = document.createElement('th');
+        thSub.className = 'col-subcat';
+        thSub.textContent = '補足';
+        headRow.appendChild(thSub);
+    }
+
+    targetMakers.forEach(m => {
+        const th = document.createElement('th');
+        th.className = `col-maker ${isSingleMaker ? 'is-focused' : ''}`;
+        th.textContent = m.label;
+        headRow.appendChild(th);
+    });
+
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+
+    products.forEach(product => {
+        const rowCount = product.rows.length;
+        product.rows.forEach((rowData, rowIndex) => {
+            const tr = document.createElement('tr');
+            if (rowIndex === rowCount - 1) {
+                tr.classList.add('is-product-end');
+            }
+
+            // 1列目：製品名（rowspan結合で「同上」を廃止・productSubがある場合は下段に表示）
+            if (rowIndex === 0) {
+                const tdProduct = document.createElement('td');
+                tdProduct.className = 'col-product';
+                if (rowCount > 1) {
+                    tdProduct.setAttribute('rowspan', String(rowCount));
+                }
+                const a = document.createElement('a');
+                a.href = product.productLink;
+                a.className = 'pdf-product-link';
+                a.textContent = product.productName;
+                tdProduct.appendChild(a);
+                if (product.productSub) {
+                    const sub = document.createElement('span');
+                    sub.className = 'pdf-product-sub';
+                    sub.innerHTML = product.productSub;
+                    tdProduct.appendChild(sub);
+                }
+                tr.appendChild(tdProduct);
+            }
+
+            // 2列目：区分
+            const tdCat = document.createElement('td');
+            tdCat.className = 'col-category';
+            tdCat.textContent = rowData.category || '-';
+            tr.appendChild(tdCat);
+
+            // 3列目：補足（必要カテゴリのみ表示）
+            if (showSubcat) {
+                const tdSub = document.createElement('td');
+                tdSub.className = 'col-subcat';
+                tdSub.innerHTML = (rowData.category2 && rowData.category2 !== '-') ? rowData.category2 : '<span style="color:#cbd5e1;">-</span>';
+                tr.appendChild(tdSub);
+            }
+
+            // メーカー列
+            if (rowData.links && rowData.links.note) {
+                const tdNote = document.createElement('td');
+                tdNote.setAttribute('colspan', String(targetMakers.length));
+                tdNote.className = 'cell-note';
+                const a = document.createElement('a');
+                a.href = rowData.links.link || product.productLink;
+                a.className = 'pdf-note-link';
+                a.textContent = rowData.links.note;
+                tdNote.appendChild(a);
+                tr.appendChild(tdNote);
+            } else {
+                targetMakers.forEach(m => {
+                    const linkData = rowData.links ? rowData.links[m.key] : null;
+                    const td = document.createElement('td');
+
+                    if (!linkData || !linkData.pdf || linkData.pdf === '-') {
+                        td.className = 'cell-none';
+                        td.textContent = '-';
+                    } else if (linkData.pdf === '動作未確認') {
+                        td.className = 'cell-unconfirmed';
+                        td.innerHTML = '<span class="pdf-unconfirmed-badge">動作未確認</span>';
+                    } else {
+                        td.className = `cell-pdf ${isSingleMaker ? 'is-focused' : ''}`;
+                        const a = document.createElement('a');
+                        a.href = linkData.pdf;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.className = 'pdf-cell-link';
+                        const plainSub = product.productSub ? `（${product.productSub.replace(/<[^>]+>/g, '')}）` : '';
+                        const baseTitle = `${product.productName}${plainSub} / ${m.label} 適合表PDF`;
+                        a.dataset.baseTitle = baseTitle;
+                        a.title = baseTitle;
+
+                        const img = document.createElement('img');
+                        img.src = '../../images/common/pdf_icon.webp';
+                        img.alt = `${m.label} PDF`;
+                        img.className = 'pdf-icon';
+
+                        const dateEl = document.createElement('span');
+                        dateEl.className = 'pdf-date-text is-empty';
+                        const dateMode = isSingleMaker ? 'single' : 'pc';
+                        dateEl.dataset.dateMode = dateMode;
+                        dateEl.setAttribute('data-pdf-date-url', linkData.pdf);
+                        if (pdfDateValueCache.has(linkData.pdf)) {
+                            const cached = pdfDateValueCache.get(linkData.pdf);
+                            if (cached) {
+                                dateEl.textContent = isSingleMaker ? `${cached} 更新` : cached;
+                                dateEl.classList.remove('is-empty');
+                                a.title = `${baseTitle}（${cached} 更新）`;
+                            } else if (isSingleMaker) {
+                                dateEl.textContent = 'PDFを開く';
+                                dateEl.classList.remove('is-empty');
+                            }
+                        } else if (isSingleMaker) {
+                            dateEl.textContent = 'PDFを開く';
+                            dateEl.classList.remove('is-empty');
+                        }
+
+                        a.appendChild(img);
+                        a.appendChild(dateEl);
+                        td.appendChild(a);
+                    }
+                    tr.appendChild(td);
+                });
+            }
+
+            tbody.appendChild(tr);
+        });
+    });
+
+    table.appendChild(tbody);
+    tableWrapper.appendChild(table);
+    return tableWrapper;
+}
+
+function buildMobileCards(products, makerKey) {
+    const isSingleMaker = makerKey !== 'all';
+    const targetMakers = isSingleMaker
+        ? MANUFACTURERS.filter(m => m.key === makerKey)
+        : MANUFACTURERS;
+
+    const cardsContainer = document.createElement('div');
+    cardsContainer.className = `mobile-pdf-cards ${isSingleMaker ? 'is-single-maker' : ''}`;
+
+    products.forEach(product => {
         const card = document.createElement('div');
         card.className = 'mobile-pdf-card';
 
@@ -155,8 +422,14 @@ function buildMobileCards(products) {
         const prodLink = document.createElement('a');
         prodLink.href = product.productLink;
         prodLink.className = 'mobile-pdf-product-link';
-        prodLink.innerHTML = `<span class="mobile-pdf-product-name"></span><span class="mobile-pdf-product-more">製品詳細 ›</span>`;
+        prodLink.innerHTML = `<span class="mobile-pdf-product-title-wrap"><span class="mobile-pdf-product-name"></span></span><span class="mobile-pdf-product-more">製品詳細 ›</span>`;
         prodLink.querySelector('.mobile-pdf-product-name').textContent = product.productName;
+        if (product.productSub) {
+            const subSpan = document.createElement('span');
+            subSpan.className = 'mobile-pdf-product-sub';
+            subSpan.innerHTML = product.productSub;
+            prodLink.querySelector('.mobile-pdf-product-title-wrap').appendChild(subSpan);
+        }
         header.appendChild(prodLink);
         card.appendChild(header);
 
@@ -164,30 +437,31 @@ function buildMobileCards(products) {
             const rowDiv = document.createElement('div');
             rowDiv.className = 'mobile-pdf-row';
 
-            const hasMeta = (rowData.category && rowData.category.trim()) || (rowData.category2 && rowData.category2.trim());
-            if (hasMeta) {
+            const catText = (rowData.category || '').trim();
+            const subText = (rowData.category2 || '').trim();
+            if (catText || (subText && subText !== '-')) {
                 const metaDiv = document.createElement('div');
                 metaDiv.className = 'mobile-pdf-row-meta';
-                if (rowData.category && rowData.category.trim()) {
+                if (catText) {
                     const catBadge = document.createElement('span');
                     catBadge.className = 'mobile-pdf-cat-badge';
-                    catBadge.textContent = rowData.category;
+                    catBadge.textContent = catText;
                     metaDiv.appendChild(catBadge);
                 }
-                if (rowData.category2 && rowData.category2.trim()) {
+                if (subText && subText !== '-') {
                     const subSpan = document.createElement('span');
                     subSpan.className = 'mobile-pdf-subcat';
-                    subSpan.innerHTML = rowData.category2;
+                    subSpan.innerHTML = subText;
                     metaDiv.appendChild(subSpan);
                 }
                 rowDiv.appendChild(metaDiv);
             }
 
             if (rowData.links && rowData.links.note) {
-                rowDiv.dataset.alwaysShow = '1';
+                rowDiv.classList.add('is-note-row');
                 const noteLink = document.createElement('a');
                 noteLink.className = 'mobile-pdf-note-link';
-                noteLink.href = rowData.links.link || '#';
+                noteLink.href = rowData.links.link || product.productLink;
                 noteLink.target = '_blank';
                 noteLink.rel = 'noopener noreferrer';
                 noteLink.textContent = rowData.links.note;
@@ -196,14 +470,13 @@ function buildMobileCards(products) {
                 const grid = document.createElement('div');
                 grid.className = 'mobile-pdf-btn-grid';
 
-                for (const m of MANUFACTURERS) {
+                targetMakers.forEach(m => {
                     const linkData = rowData.links[m.key];
-                    if (!linkData || linkData.pdf === '-') continue;
+                    if (!linkData || !linkData.pdf || linkData.pdf === '-') return;
 
                     if (linkData.pdf === '動作未確認') {
                         const div = document.createElement('div');
                         div.className = 'mobile-pdf-btn is-unconfirmed';
-                        div.dataset.maker = m.key;
                         div.innerHTML = `<span class="mobile-pdf-maker">${m.label}</span><span class="mobile-pdf-date">動作未確認</span>`;
                         grid.appendChild(div);
                     } else {
@@ -212,7 +485,6 @@ function buildMobileCards(products) {
                         a.href = linkData.pdf;
                         a.target = '_blank';
                         a.rel = 'noopener noreferrer';
-                        a.dataset.maker = m.key;
 
                         const top = document.createElement('div');
                         top.className = 'mobile-pdf-btn-top';
@@ -220,26 +492,29 @@ function buildMobileCards(products) {
                         icon.src = '../../images/common/pdf_icon.webp';
                         icon.alt = 'PDF';
                         icon.className = 'mobile-pdf-btn-icon';
-                        const makerSpan = document.createElement('span');
-                        makerSpan.className = 'mobile-pdf-maker';
-                        makerSpan.textContent = m.label;
-                        const pdfBadgeSpan = document.createElement('span');
-                        pdfBadgeSpan.className = 'mobile-pdf-action-label';
-                        pdfBadgeSpan.textContent = 'PDF';
+                        const labelSpan = document.createElement('span');
+                        labelSpan.className = 'mobile-pdf-maker';
+                        labelSpan.textContent = isSingleMaker ? 'PDF' : m.label;
                         top.appendChild(icon);
-                        top.appendChild(makerSpan);
-                        top.appendChild(pdfBadgeSpan);
+                        top.appendChild(labelSpan);
 
                         const dateSpan = document.createElement('span');
                         dateSpan.className = 'mobile-pdf-date is-empty';
-                        dateSpan.textContent = '';
+                        dateSpan.dataset.dateMode = 'mobile';
                         dateSpan.setAttribute('data-pdf-date-url', linkData.pdf);
+                        if (pdfDateValueCache.has(linkData.pdf)) {
+                            const cached = pdfDateValueCache.get(linkData.pdf);
+                            if (cached) {
+                                dateSpan.textContent = `${cached} 更新`;
+                                dateSpan.classList.remove('is-empty');
+                            }
+                        }
 
                         a.appendChild(top);
                         a.appendChild(dateSpan);
                         grid.appendChild(a);
                     }
-                }
+                });
 
                 if (grid.children.length > 0) {
                     rowDiv.appendChild(grid);
@@ -252,214 +527,140 @@ function buildMobileCards(products) {
         });
 
         cardsContainer.appendChild(card);
-    }
+    });
 
     return cardsContainer;
 }
 
-async function renderCategoryTables(data) {
-    if (!pdfListContainer) return;
-    if (loadingMessage) {
-        loadingMessage.remove();
-    }
-    const groupedData = groupDataByCategory(data);
-    pdfListContainer.innerHTML = '';
+function updateFilterStatusBar(totalVisibleProducts) {
+    const statusBar = document.getElementById('pdf-filter-status');
+    if (!statusBar) return;
 
-    // モバイル用メーカー絞り込みバー
-    const filterBar = buildMobileMakerFilter(applyMobileMakerFilter);
-    pdfListContainer.appendChild(filterBar);
-
-    for (const [categoryName, products] of groupedData.entries()) {
-        if (products.length === 0) continue;
-
-        const details = document.createElement('details');
-        details.classList.add('category-details');
-
-        const summary = document.createElement('summary');
-        summary.classList.add('category-summary');
-        summary.innerHTML = categoryName;
-        details.appendChild(summary);
-
-        // PC用テーブル
-        const tableWrapper = document.createElement('div');
-        tableWrapper.classList.add('table-wrapper');
-
-        const topScroller = document.createElement('div');
-        topScroller.id = `top-scroller-${categoryName.replace(/[^a-zA-Z0-9]/g, '')}`;
-        topScroller.classList.add('top-scroller');
-        topScroller.innerHTML = '<div></div>';
-
-        details.addEventListener('toggle', () => {
-            if (details.open) {
-                loadDatesForDetails(details);
-                setTimeout(() => {
-                    syncTableWidths(details);
-                    setupScrollSynchronization(details);
-                }, 0);
-            }
-        });
-
-        details.appendChild(topScroller);
-
-        const table = document.createElement('table');
-        const thead = document.createElement('thead');
-        thead.innerHTML = `
-<tr>
-<th>製品名</th>
-<th>区分</th>
-<th>補足</th>
-${MANUFACTURERS.map(m => `<th>${m.label}</th>`).join('\n')}
-</tr>
-`;
-        table.appendChild(thead);
-
-        const tbody = document.createElement('tbody');
-        for (const product of products) {
-            product.rows.forEach((rowData, rowIndex) => {
-                const tr = document.createElement('tr');
-                const tdProduct = document.createElement('td');
-                tdProduct.classList.add('first-column');
-                if (rowIndex === 0) {
-                    const a = document.createElement('a');
-                    a.href = product.productLink;
-                    a.textContent = product.productName;
-                    tdProduct.appendChild(a);
-                    tdProduct.classList.add('product-name-cell');
-                } else {
-                    tdProduct.textContent = '同上';
-                    tdProduct.classList.add('ditto-cell');
-                }
-                tr.appendChild(tdProduct);
-
-                const tdCategory = document.createElement('td');
-                tdCategory.textContent = rowData.category;
-                tr.appendChild(tdCategory);
-
-                const tdCategory2 = document.createElement('td');
-                tdCategory2.innerHTML = rowData.category2;
-                tr.appendChild(tdCategory2);
-
-                if (rowData.links.note) {
-                    const tdNote = document.createElement('td');
-                    tdNote.setAttribute('colspan', 11);
-                    tdNote.classList.add('bg-yellow');
-                    const a = document.createElement('a');
-                    a.href = rowData.links.link;
-                    a.textContent = rowData.links.note;
-                    tdNote.appendChild(a);
-                    tr.appendChild(tdNote);
-                } else {
-                    for (const m of MANUFACTURERS) {
-                        const linkData = rowData.links[m.key];
-                        const tdLink = document.createElement('td');
-                        if (!linkData || linkData.pdf === '-') {
-                            tdLink.textContent = '-';
-                        } else if (linkData.pdf === '動作未確認') {
-                            tdLink.textContent = '動作未確認';
-                        } else {
-                            const a = document.createElement('a');
-                            a.href = linkData.pdf;
-                            a.target = '_blank';
-                            a.rel = 'noopener noreferrer';
-                            const img = document.createElement('img');
-                            img.src = '../../images/common/pdf_icon.webp';
-                            img.alt = 'PDFアイコン';
-                            img.classList.add('pdf-icon');
-                            a.appendChild(img);
-
-                            const dateElement = document.createElement('div');
-                            dateElement.textContent = '日付取得中...';
-                            dateElement.style.fontSize = '0.85em';
-                            dateElement.style.marginTop = '5px';
-                            dateElement.classList.add('date-text');
-                            dateElement.setAttribute('data-pdf-date-url', linkData.pdf);
-
-                            tdLink.appendChild(a);
-                            tdLink.appendChild(dateElement);
-                        }
-                        tr.appendChild(tdLink);
-                    }
-                }
-                tbody.appendChild(tr);
-            });
-        }
-
-        table.appendChild(tbody);
-        tableWrapper.appendChild(table);
-        details.appendChild(tableWrapper);
-
-        // モバイル用カードUI
-        const mobileCards = buildMobileCards(products);
-        details.appendChild(mobileCards);
-
-        pdfListContainer.appendChild(details);
-    }
-}
-
-function syncTableWidths(detailsElement) {
-    const tableWrapper = detailsElement.querySelector('.table-wrapper');
-    const table = detailsElement.querySelector('table');
-    if (!tableWrapper || tableWrapper.offsetParent === null) return;
-    const headerCells = table ? table.querySelectorAll('thead th') : [];
-    const bodyRows = table ? table.querySelectorAll('tbody tr') : [];
-    const topScrollerInner = detailsElement.querySelector('.top-scroller > div');
-    if (!table || bodyRows.length === 0 || !topScrollerInner) {
+    if (activeCategory === 'all' && activeMaker === 'all') {
+        statusBar.style.display = 'none';
+        statusBar.innerHTML = '';
         return;
     }
-    let firstDataRowCells = null;
-    for (const row of bodyRows) {
-        const cells = row.querySelectorAll('td');
-        if (cells.length === headerCells.length) {
-            firstDataRowCells = cells;
-            break;
-        }
+
+    const parts = [];
+    if (activeCategory !== 'all') {
+        parts.push(`カテゴリ：${getShortTabLabel(activeCategory)}`);
     }
-    if (firstDataRowCells) {
-        headerCells.forEach((headerCell, index) => {
-            if (firstDataRowCells[index]) {
-                const cellWidth = firstDataRowCells[index].offsetWidth;
-                headerCell.style.width = `${cellWidth}px`;
-                headerCell.style.minWidth = `${cellWidth}px`;
-                headerCell.style.boxSizing = 'border-box';
-            }
+    if (activeMaker !== 'all') {
+        const m = MANUFACTURERS.find(item => item.key === activeMaker);
+        parts.push(`メーカー：${m ? m.label : activeMaker}`);
+    }
+
+    statusBar.innerHTML = `
+        <span><strong>${parts.join(' ／ ')}</strong> で絞り込み中（該当 ${totalVisibleProducts} 製品）</span>
+        <button type="button" class="pdf-filter-reset-btn">絞り込み解除</button>
+    `;
+    statusBar.querySelector('.pdf-filter-reset-btn').addEventListener('click', () => {
+        activeCategory = 'all';
+        activeMaker = 'all';
+        document.querySelectorAll('.pdf-cat-tab').forEach(b => {
+            const isAct = b.dataset.category === 'all';
+            b.classList.toggle('is-active', isAct);
+            b.setAttribute('aria-selected', String(isAct));
         });
-    }
-    const scrollWidth = table.scrollWidth;
-    topScrollerInner.style.width = `${scrollWidth}px`;
+        document.querySelectorAll('.pdf-maker-chip').forEach(b => {
+            b.classList.toggle('is-active', b.dataset.maker === 'all');
+        });
+        renderSections();
+    });
+    statusBar.style.display = 'flex';
 }
 
-function setupScrollSynchronization(detailsElement) {
-    const topScroller = detailsElement.querySelector('.top-scroller');
-    const tableWrapper = detailsElement.querySelector('.table-wrapper');
-    if (!topScroller || !tableWrapper || topScroller.dataset.syncBound === '1') return;
-    topScroller.dataset.syncBound = '1';
-    let isSyncing = false;
-    topScroller.addEventListener('scroll', () => {
-        if (!isSyncing) {
-            isSyncing = true;
-            tableWrapper.scrollLeft = topScroller.scrollLeft;
-            setTimeout(() => { isSyncing = false; }, 0);
+function renderSections() {
+    let sectionsWrap = document.getElementById('pdf-sections-wrap');
+    if (!sectionsWrap) {
+        sectionsWrap = document.createElement('div');
+        sectionsWrap.id = 'pdf-sections-wrap';
+        pdfListContainer.appendChild(sectionsWrap);
+    }
+    sectionsWrap.innerHTML = '';
+
+    if (sectionObserver) {
+        sectionObserver.disconnect();
+    }
+    if ('IntersectionObserver' in window) {
+        sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    hydrateDatesInSection(entry.target);
+                    sectionObserver.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '200px 0px' });
+    }
+
+    let totalVisibleProducts = 0;
+
+    for (const [categoryName, products] of groupedCategories.entries()) {
+        if (activeCategory !== 'all' && activeCategory !== categoryName) continue;
+        const visibleProducts = filterProductsForMaker(products, activeMaker);
+        if (visibleProducts.length === 0) continue;
+
+        totalVisibleProducts += visibleProducts.length;
+
+        const section = document.createElement('section');
+        section.className = 'pdf-category-section';
+
+        const heading = document.createElement('h3');
+        heading.className = 'pdf-category-heading';
+        heading.innerHTML = `<span></span><span class="pdf-category-count"></span>`;
+        heading.querySelector('span').textContent = categoryName;
+        heading.querySelector('.pdf-category-count').textContent = `${visibleProducts.length} 件`;
+        section.appendChild(heading);
+
+        section.appendChild(buildPcMatrixTable(visibleProducts, activeMaker));
+        section.appendChild(buildMobileCards(visibleProducts, activeMaker));
+
+        sectionsWrap.appendChild(section);
+
+        if (sectionObserver) {
+            sectionObserver.observe(section);
+        } else {
+            hydrateDatesInSection(section);
         }
-    }, { passive: true });
-    tableWrapper.addEventListener('scroll', () => {
-        if (!isSyncing) {
-            isSyncing = true;
-            topScroller.scrollLeft = tableWrapper.scrollLeft;
-            setTimeout(() => { isSyncing = false; }, 0);
-        }
-    }, { passive: true });
+    }
+
+    if (totalVisibleProducts === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'pdf-empty-message';
+        emptyDiv.textContent = '選択された条件に該当する適合表PDFはありません。';
+        sectionsWrap.appendChild(emptyDiv);
+    }
+
+    updateFilterStatusBar(totalVisibleProducts);
+}
+
+function initializePdfView(data) {
+    if (!pdfListContainer) return;
+    if (loadingMessage) loadingMessage.remove();
+
+    groupedCategories = groupDataByCategory(data);
+    const categoryNames = Array.from(groupedCategories.entries())
+        .filter(([, products]) => products.length > 0)
+        .map(([name]) => name);
+
+    pdfListContainer.innerHTML = '';
+    pdfListContainer.appendChild(buildControls(categoryNames));
+    renderSections();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    fetch('./match_pdf.json')
-        .then(response => {
+    Promise.all([
+        fetch('./match_pdf.json?v=20261225_03').then(response => {
             if (!response.ok) {
                 throw new Error(`match_pdf.json の読み込みに失敗しました (${response.status})`);
             }
             return response.json();
-        })
-        .then(data => {
-            renderCategoryTables(data);
+        }),
+        preloadAllPdfDates()
+    ])
+        .then(([data]) => {
+            initializePdfView(data);
         })
         .catch(error => {
             console.error('There was a problem with the fetch operation:', error);
@@ -467,10 +668,4 @@ document.addEventListener('DOMContentLoaded', () => {
                 pdfListContainer.innerHTML = '<p style="color: red; text-align: left;">適合データの読み込みに失敗しました。ファイルパスまたはJSON形式を確認してください。</p>';
             }
         });
-
-    window.addEventListener('resize', () => {
-        document.querySelectorAll('.category-details[open]').forEach(details => {
-            syncTableWidths(details);
-        });
-    });
 });

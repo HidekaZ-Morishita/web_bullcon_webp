@@ -1,15 +1,16 @@
 [
-    {
-        "type": "category",
-        "categoryName": "フリーテレビング / テレナビング シリーズ"
-    },
-    {
+  {
+    "type": "category",
+    "categoryName": "フリーテレビング / テレナビング シリーズ"
+  },
+  {
     "productName": "FreeTVing / TELENAVing",
+    "productSub": "R1(2019)年5月 <b>以降</b> 登録車",
     "productLink": "../../html/products/TVing/TVing.htm",
     "rows": [
       {
         "category": "メーカーオプション",
-        "category2": "R1(2019)年5月 <b>以降</b> 登録車",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/TVing/TVing_New_m_toyota.pdf" },
           "lexus": { "pdf": "../../pdf/products/TVing/TVing_New_m_lexus.pdf" },
@@ -26,7 +27,7 @@
       },
       {
         "category": "ディーラーオプション",
-        "category2": "R1(2019)年5月 <b>以降</b> 登録車",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/TVing/TVing_New_d_toyota.pdf" },
           "lexus": { "pdf": "-" },
@@ -40,10 +41,17 @@
           "isuzu": { "pdf": "-" },
           "hino": { "pdf": "-" }
         }
-      },  
+      }
+    ]
+  },
+  {
+    "productName": "FreeTVing / TELENAVing",
+    "productSub": "H31(2019)年4月 <b>以前</b> 登録車",
+    "productLink": "../../html/products/TVing/TVing.htm",
+    "rows": [
       {
         "category": "メーカーオプション",
-        "category2": "H31(2019)年4月 <b>以前</b> 登録車",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/TVing/TVing_Old_m_toyota.pdf" },
           "lexus": { "pdf": "../../pdf/products/TVing/TVing_Old_m_lexus.pdf" },
@@ -60,7 +68,7 @@
       },
       {
         "category": "ディーラーオプション",
-        "category2": "H31(2019)年4月 <b>以前</b> 登録車",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/TVing/TVing_Old_d_toyota.pdf" },
           "lexus": { "pdf": "-" },
@@ -83,11 +91,12 @@
   },
   {
     "productName": "MAGICONE",
+    "productSub": "バックカメラ接続 ユニット / ハーネス",
     "productLink": "../../html/products/MAGICONE/magicone.htm",
     "rows": [
       {
         "category": "メーカーオプション",
-        "category2": "バックカメラ接続 ユニット/ハーネス",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/MAGICONE/magicone_c_m_toyota.pdf" },
           "lexus": { "pdf": "-" },
@@ -103,8 +112,32 @@
         }
       },
       {
+        "category": "ディーラーオプション",
+        "category2": "-",
+        "links": {
+          "toyota": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_toyota.pdf" },
+          "lexus": { "pdf": "-" },
+          "nissan": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_nissan.pdf" },
+          "honda": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_honda.pdf" },
+          "mitsubishi": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_mitsubishi.pdf" },
+          "subaru": { "pdf": "-" },
+          "suzuki": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_suzuki.pdf" },
+          "daihatsu": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_daihatsu.pdf" },
+          "mazda": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_mazda.pdf" },
+          "isuzu": { "pdf": "-" },
+          "hino": { "pdf": "-" }
+        }
+      }
+    ]
+  },
+  {
+    "productName": "MAGICONE",
+    "productSub": "VTR・HDMI ハーネス / リアモニター増設・出力",
+    "productLink": "../../html/products/MAGICONE/magicone.htm",
+    "rows": [
+      {
         "category": "メーカーオプション",
-        "category2": "VTR/HDMI ハーネス<br>リアモニター増設・出力 ハーネス/ユニット",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/MAGICONE/magicone_r_m_toyota.pdf" },
           "lexus": { "pdf": "../../pdf/products/MAGICONE/magicone_r_m_lexus.pdf" },
@@ -121,24 +154,7 @@
       },
       {
         "category": "ディーラーオプション",
-        "category2": "バックカメラ接続 ユニット/ハーネス",
-        "links": {
-          "toyota": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_toyota.pdf" },
-          "lexus": { "pdf": "-" },
-          "nissan": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_nissan.pdf" },
-          "honda": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_honda.pdf" },
-          "mitsubishi": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_mitsubishi.pdf" },
-          "subaru": { "pdf": "-" },
-          "suzuki": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_suzuki.pdf" },
-          "daihatsu": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_daihatsu.pdf" },
-          "mazda": { "pdf": "../../pdf/products/MAGICONE/magicone_c_d_mazda.pdf" },
-          "isuzu": { "pdf": "-" },
-          "hino": { "pdf": "-" }
-        }
-      },
-      {
-        "category": "ディーラーオプション",
-        "category2": "VTR/HDMI ハーネス<br>リアモニター増設・出力 ハーネス/ユニット",
+        "category2": "-",
         "links": {
           "toyota": { "pdf": "../../pdf/products/MAGICONE/magicone_r_d_toyota.pdf" },
           "lexus": { "pdf": "-" },
@@ -201,7 +217,7 @@
           "mitsubishi": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_mitsubishi.pdf" },
           "subaru": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_subaru.pdf" },
           "suzuki": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_suzuki.pdf" },
-          "daihatsu": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_daihatsu.pdf"},
+          "daihatsu": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_daihatsu.pdf" },
           "mazda": { "pdf": "../../pdf/products/CAR_ACCESSORY/light_crew_mazda.pdf" },
           "isuzu": { "pdf": "-" },
           "hino": { "pdf": "-" }
@@ -426,7 +442,7 @@
           "mitsubishi": { "pdf": "../../pdf/products/LED_BULB/bulb_mitsubishi.pdf" },
           "subaru": { "pdf": "../../pdf/products/LED_BULB/bulb_subaru.pdf" },
           "suzuki": { "pdf": "../../pdf/products/LED_BULB/bulb_suzuki.pdf" },
-          "daihatsu": { "pdf": "../../pdf/products/LED_BULB/bulb_daihatsu.pdf"},
+          "daihatsu": { "pdf": "../../pdf/products/LED_BULB/bulb_daihatsu.pdf" },
           "mazda": { "pdf": "../../pdf/products/LED_BULB/bulb_mazda.pdf" },
           "isuzu": { "pdf": "-" },
           "hino": { "pdf": "-" }
